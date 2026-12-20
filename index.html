@@ -115,7 +115,7 @@ input,textarea{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--
         <div id="g-fim"><label for="f-fim">Até (se durar +1 dia)</label><input id="f-fim" class="dt" inputmode="numeric" placeholder="dd/mm/aaaa" maxlength="10" autocomplete="off"></div>
       </div>
       <div id="g-hora"><label for="f-hora">Hora de início</label>
-      <input id="f-hora" type="time"></div>
+      <input id="f-hora" class="hm" inputmode="numeric" placeholder="hh:mm (24 h)" maxlength="5" autocomplete="off"></div>
       <label for="f-local">Local</label>
       <input id="f-local" maxlength="120" autocomplete="off">
       <div id="g-mods"><label>Provas que existem (hora de início e valor de cada uma)</label><div id="f-mods"></div></div>
@@ -502,7 +502,10 @@ function mods(){return Array.prototype.map.call(document.querySelectorAll('.fm:c
 function toBR(i){return i?i.slice(8,10)+'/'+i.slice(5,7)+'/'+i.slice(0,4):'';}
 function dv(id){var m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec($(id).value.trim());if(!m)return '';var d=new Date(+m[3],+m[2]-1,+m[1]);if(d.getDate()!==+m[1]||d.getMonth()!==+m[2]-1)return '';return m[3]+'-'+m[2]+'-'+m[1];}
 document.querySelectorAll('.dt').forEach(function(i){i.addEventListener('input',function(){var d=i.value.replace(/\D/g,'').slice(0,8);i.value=d.length>4?d.slice(0,2)+'/'+d.slice(2,4)+'/'+d.slice(4):d.length>2?d.slice(0,2)+'/'+d.slice(2):d;});});
-function horasForm(){var p={};document.querySelectorAll('.fh').forEach(function(i){if(i.value&&i.closest('.opm').querySelector('.fm').checked)p[i.dataset.m]=i.value;});return p;}
+function hv(v){v=String(v||'').trim();if(!v)return '';var m=/^(\d{1,2}):?(\d{2})$/.exec(v);if(!m||+m[1]>23||+m[2]>59)return null;return pad(+m[1])+':'+m[2];}
+function horasForm(){var p={};document.querySelectorAll('.fh').forEach(function(i){var h=hv(i.value);if(h&&i.closest('.opm').querySelector('.fm').checked)p[i.dataset.m]=h;});return p;}
+function horasInvalidas(){return Array.prototype.some.call(document.querySelectorAll('.hm'),function(i){return i.offsetParent&&hv(i.value)===null;});}
+document.addEventListener('input',function(ev){var i=ev.target;if(!i.classList||!i.classList.contains('hm'))return;var d=i.value.replace(/\D/g,'').slice(0,4);i.value=d.length>2?d.slice(0,2)+':'+d.slice(2):d;});
 function precosForm(){var p={};document.querySelectorAll('.fp').forEach(function(i){var v=i.value.trim();if(v&&i.closest('.opm').querySelector('.fm').checked)p[i.dataset.m]=v;});return p;}
 function atualizaQual(){
   var ms=mods(),ant=document.querySelector('input[name=fq]:checked');
@@ -526,7 +529,7 @@ async function abrir(e,dia,kind){
   $('f-nome').value=e?e.nome:'';$('f-data').value=toBR(e?e.data:(dia||''));$('f-fim').value=toBR(e&&e.fim?e.fim:'');
   $('f-hora').value=e?e.hora||'':'';
   var sel=e?(e.modalidades||[]):[],pr=e?(e.precos||{}):{},hr=e?(e.horas||{}):{};
-  $('f-mods').innerHTML=MODS.map(function(m){return '<div class="opm"><label class="op"><input type="checkbox" class="fm" value="'+esc(m)+'"'+(sel.indexOf(m)>=0?' checked':'')+'> '+esc(m)+'</label><div class="opi"><div><label>Hora de início</label><input type="time" class="fh" data-m="'+esc(m)+'" value="'+esc(hr[m]||'')+'"></div><div><label>Valor (€)</label><input class="fp" data-m="'+esc(m)+'" inputmode="decimal" placeholder="€" value="'+esc(pr[m]||'')+'"></div></div></div>';}).join('');
+  $('f-mods').innerHTML=MODS.map(function(m){return '<div class="opm"><label class="op"><input type="checkbox" class="fm" value="'+esc(m)+'"'+(sel.indexOf(m)>=0?' checked':'')+'> '+esc(m)+'</label><div class="opi"><div><label>Hora de início</label><input class="fh hm" inputmode="numeric" placeholder="hh:mm" maxlength="5" autocomplete="off" data-m="'+esc(m)+'" value="'+esc(hr[m]||'')+'"></div><div><label>Valor (€)</label><input class="fp" data-m="'+esc(m)+'" inputmode="decimal" placeholder="€" value="'+esc(pr[m]||'')+'"></div></div></div>';}).join('');
   $('f-valor').value=e?e.valor||'':'';
   $('f-local').value=e?e.local||'':'';$('f-link').value=e?e.link||'':'';$('f-notas').value=e?e.notas||'':'';
   $('f-vou').checked=true;$('l-vou').style.display=e?'none':'flex';
@@ -549,6 +552,7 @@ $('frm').onsubmit=function(ev){
   var nome=$('f-nome').value.trim(),data=dv('f-data'),fim=evt?'':dv('f-fim');
   if(!nome)return;
   if(!data){toast('Escreve a data no formato dd/mm/aaaa (ex.: 28/02/2027).');return;}
+  if(horasInvalidas()){toast('Escreve as horas no formato 24 h, ex.: 09:30 ou 18:00.');return;}
   if(!evt&&$('f-fim').value.trim()&&!fim){toast('A data final tem de ser dd/mm/aaaa.');return;}
   if(data<'2020-01-01'||data>'2100-12-31'||(fim&&(fim<'2020-01-01'||fim>'2100-12-31'))){toast('Confirma o ano da data (4 algarismos, ex.: 2027).');return;}
   if(fim&&fim<data){toast('A data final é antes da inicial.');return;}
@@ -557,7 +561,7 @@ $('frm').onsubmit=function(ev){
   var link=evt?'':$('f-link').value.trim();
   if(link&&!/^https?:\/\//i.test(link))link='https://'+link;
   var evento={id:editId||'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),kind:formKind,nome:nome,data:data,fim:fim&&fim!==data?fim:'',
-    hora:evt?$('f-hora').value:'',horas:evt?{}:horasForm(),modalidades:ms,precos:evt?{}:precosForm(),valor:evt?$('f-valor').value.trim():'',
+    hora:evt?hv($('f-hora').value):'',horas:evt?{}:horasForm(),modalidades:ms,precos:evt?{}:precosForm(),valor:evt?$('f-valor').value.trim():'',
     local:$('f-local').value.trim(),link:link,notas:$('f-notas').value.trim()};
   var n=ld('nome','');
   if(editId)agir({tipo:'editar',evento:evento,autor:n});
