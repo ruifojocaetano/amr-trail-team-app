@@ -80,9 +80,12 @@ input,textarea{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--
 .opi div{flex:1}
 .opi label{font-size:13px;margin:0 0 2px;color:var(--tx2);font-weight:500}
 .opi input{min-height:42px}
-.dois{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.rod{display:flex;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--bd);background:var(--card)}
-.rod button{flex:1}
+.dois{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:end}
+.dois input{padding:10px 8px}
+@media(max-width:400px){header img.lg{display:none}header h1{font-size:16px}header button{max-width:38vw}.mes b{font-size:18px}}
+.rod{display:flex;flex-wrap:wrap;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--bd);background:var(--card)}
+.rod button{flex:1 1 120px;min-width:0;padding:0 10px}
+#f-del{flex:1 1 100%!important;order:-1;min-height:42px}
 .pess{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--bd)}
 .pess .n{flex:1;min-width:0}
 .pess small{display:block;color:var(--tx2);font-size:14px}
@@ -131,7 +134,7 @@ input,textarea{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--
       <div id="f-qualw" style="display:none"><label>A que prova vais?</label><div id="f-qual"></div></div>
     </div>
     <div class="rod">
-      <button type="button" class="b dg" id="f-del" style="display:none;flex:none">🗑 Eliminar</button>
+      <button type="button" class="b dg" id="f-del" style="display:none">🗑 Eliminar</button>
       <button type="button" class="b" id="f-canc">Cancelar</button>
       <button type="submit" class="b p" id="f-ok">Guardar</button>
     </div>
