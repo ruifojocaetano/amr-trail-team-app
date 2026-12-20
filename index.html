@@ -72,9 +72,11 @@ label{display:block;font-weight:600;margin:12px 0 4px;font-size:16px}
 input,textarea{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);min-height:48px}
 .op{display:flex;gap:12px;align-items:center;margin:0;padding:8px 4px;font-weight:500;font-size:18px}
 .op input{width:28px;min-height:28px;flex:none}
-.opm{display:flex;gap:8px;align-items:center}
-.opm .op{flex:1}
-.opm .fp{width:96px;min-height:42px;flex:none}
+.opm{border-bottom:1px solid var(--bd);padding:2px 0 8px}
+.opi{display:flex;gap:10px;margin-left:44px}
+.opi div{flex:1}
+.opi label{font-size:13px;margin:0 0 2px;color:var(--tx2);font-weight:500}
+.opi input{min-height:42px}
 .dois{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .rod{display:flex;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--bd);background:var(--card)}
 .rod button{flex:1}
@@ -109,14 +111,14 @@ input,textarea{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--
       <label for="f-nome" id="l-nome">Nome da prova</label>
       <input id="f-nome" required maxlength="120" autocomplete="off">
       <div class="dois">
-        <div><label for="f-data">Data</label><input id="f-data" type="date" required min="2020-01-01" max="2100-12-31"></div>
-        <div id="g-fim"><label for="f-fim">Até (se durar +1 dia)</label><input id="f-fim" type="date" min="2020-01-01" max="2100-12-31"></div>
+        <div><label for="f-data">Data</label><input id="f-data" class="dt" inputmode="numeric" placeholder="dd/mm/aaaa" maxlength="10" autocomplete="off" required></div>
+        <div id="g-fim"><label for="f-fim">Até (se durar +1 dia)</label><input id="f-fim" class="dt" inputmode="numeric" placeholder="dd/mm/aaaa" maxlength="10" autocomplete="off"></div>
       </div>
-      <label for="f-hora">Hora de início</label>
-      <input id="f-hora" type="time">
+      <div id="g-hora"><label for="f-hora">Hora de início</label>
+      <input id="f-hora" type="time"></div>
       <label for="f-local">Local</label>
       <input id="f-local" maxlength="120" autocomplete="off">
-      <div id="g-mods"><label>Provas que existem e valor da inscrição</label><div id="f-mods"></div></div>
+      <div id="g-mods"><label>Provas que existem (hora de início e valor de cada uma)</label><div id="f-mods"></div></div>
       <div id="g-valor"><label for="f-valor">Valor por pessoa (€), se houver</label><input id="f-valor" inputmode="decimal" maxlength="30" placeholder="ex.: 15"></div>
       <div id="g-link"><label for="f-link">Link (site / inscrição)</label>
       <input id="f-link" type="url" inputmode="url" placeholder="https://" maxlength="300"></div>
@@ -371,7 +373,7 @@ function carregar(){
 function toast(t){var e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(function(){e.style.display='none';},5000);}
 
 // ---------- presença ----------
-function radios(ms,nome,sel,precos){return ms.map(function(m){var p=precos&&precos[m];return '<label class="op"><input type="radio" name="'+nome+'" value="'+esc(m)+'"'+(m===sel?' checked':'')+'> '+esc(m)+(p?' <span style="color:var(--tx2)">('+esc(eur(p))+')</span>':'')+'</label>';}).join('');}
+function radios(ms,nome,sel,precos,horas){return ms.map(function(m){var p=precos&&precos[m],h=horas&&horas[m],x=[h?'às '+h:'',p?eur(p):''].filter(Boolean).join(' · ');return '<label class="op"><input type="radio" name="'+nome+'" value="'+esc(m)+'"'+(m===sel?' checked':'')+'> <span>'+esc(m)+(x?'<br><small style="color:var(--tx2)">'+esc(x)+'</small>':'')+'</span></label>';}).join('');}
 async function vou(id,sim){
   if(!(await garantirChave()))return;
   var n=await garantirNome();if(!n)return;
@@ -383,7 +385,7 @@ async function vou(id,sim){
   var ms=(e&&e.modalidades)||[];
   if(!ms.length){agir({tipo:'vou',evento:id,nome:n,dist:''});toast('Boa! Marcaste que vais. 🏃');return;}
   var atual=vaiEu(e);
-  $('d2-op').innerHTML=radios(ms,'m2',atual?atual.d:(ms.length===1?ms[0]:''),e.precos);
+  $('d2-op').innerHTML=radios(ms,'m2',atual?atual.d:(ms.length===1?ms[0]:''),e.precos,e.horas);
   $('dlg2').dataset.id=id;$('dlg2').showModal();
 }
 $('d2-canc').onclick=function(){$('dlg2').close();};
@@ -414,8 +416,7 @@ function cartao(e){
   var vai=!!vaiEu(e),pass=fimDe(e)<HOJE,evt=e.kind==='evento';
   var ms=(e.modalidades&&e.modalidades.length)?e.modalidades.map(function(m){var p=e.precos&&e.precos[m];return esc(m)+(p?' ('+esc(eur(p))+')':'');}).join(' · '):esc(e.dist||'');
   return '<div class="ev'+(evt?' evt':'')+'" data-id="'+esc(e.id)+'"><div class="tag">'+(evt?'🎉 Evento':'🏃 Prova')+'</div><h3>'+esc(e.nome)+'</h3>'
-    +'<div class="q">📅 '+esc(fmtEv(e))+(e.hora?' às '+esc(e.hora):'')+(e.local?' · 📍 '+esc(e.local):'')+'</div>'
-    +(ms&&!evt?'<div class="q">🏔️ '+ms+'</div>':'')
+    +'<div class="q">📅 '+esc(fmtEv(e))+(e.hora&&(evt||!(e.modalidades&&e.modalidades.length))?' às '+esc(e.hora):'')+(e.local?' · 📍 '+esc(e.local):'')+'</div>'
     +(evt&&e.valor?'<div class="q">💶 '+esc(eur(e.valor))+' por pessoa</div>':'')
     +(e.notas?'<div class="q">'+esc(e.notas)+'</div>':'')
     +(/^https?:\/\//i.test(e.link||'')?'<div><a href="'+esc(e.link)+'" target="_blank" rel="noopener">🔗 Site / inscrição</a></div>':'')
@@ -424,7 +425,7 @@ function cartao(e){
     +'<button class="b" data-a="quem">👥 Quem vai ('+e.vao.length+')</button></div>'
     +'<div class="l2">'
     +((!pass&&vai&&e.modalidades&&e.modalidades.length>1)?'<button class="b pq" data-a="sim">🔁 Mudar de prova</button>':'')
-    +'<button class="b pq" data-a="edit">✏️ Editar</button></div></div>';
+    +'<button class="b pq" data-a="edit">✏️ Editar / Visualizar</button></div></div>';
 }
 function render(){
   $('t-cal').className=vista==='cal'?'on':'';$('t-lis').className=vista==='lis'?'on':'';
@@ -476,7 +477,7 @@ function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\
 function palavras(s){return norm(s).split(/\s+/).filter(function(w){return w.length>=4;});}
 function similares(){
   if(editId)return [];
-  var data=$('f-data').value,fim=$('f-fim').value||data,nome=$('f-nome').value;
+  var data=dv('f-data'),fim=dv('f-fim')||data,nome=$('f-nome').value;
   if(!data)return [];
   var pw=palavras(nome),nn=norm(nome).trim();
   return estado().filter(function(e){
@@ -498,14 +499,18 @@ function mostrarSimil(){
 $('simil').onclick=function(ev){var b=ev.target.closest('button[data-j]');if(b){$('dlg').close();vou(b.dataset.j,true);}};
 ['f-nome','f-data','f-fim'].forEach(function(i){$(i).addEventListener('input',mostrarSimil);});
 function mods(){return Array.prototype.map.call(document.querySelectorAll('.fm:checked'),function(i){return i.value;});}
+function toBR(i){return i?i.slice(8,10)+'/'+i.slice(5,7)+'/'+i.slice(0,4):'';}
+function dv(id){var m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec($(id).value.trim());if(!m)return '';var d=new Date(+m[3],+m[2]-1,+m[1]);if(d.getDate()!==+m[1]||d.getMonth()!==+m[2]-1)return '';return m[3]+'-'+m[2]+'-'+m[1];}
+document.querySelectorAll('.dt').forEach(function(i){i.addEventListener('input',function(){var d=i.value.replace(/\D/g,'').slice(0,8);i.value=d.length>4?d.slice(0,2)+'/'+d.slice(2,4)+'/'+d.slice(4):d.length>2?d.slice(0,2)+'/'+d.slice(2):d;});});
+function horasForm(){var p={};document.querySelectorAll('.fh').forEach(function(i){if(i.value&&i.closest('.opm').querySelector('.fm').checked)p[i.dataset.m]=i.value;});return p;}
 function precosForm(){var p={};document.querySelectorAll('.fp').forEach(function(i){var v=i.value.trim();if(v&&i.closest('.opm').querySelector('.fm').checked)p[i.dataset.m]=v;});return p;}
 function atualizaQual(){
   var ms=mods(),ant=document.querySelector('input[name=fq]:checked');
   $('f-qualw').style.display=(!editId&&formKind==='prova'&&$('f-vou').checked&&ms.length)?'block':'none';
-  $('f-qual').innerHTML=radios(ms,'fq',ant&&ms.indexOf(ant.value)>=0?ant.value:(ms.length===1?ms[0]:''),precosForm());
+  $('f-qual').innerHTML=radios(ms,'fq',ant&&ms.indexOf(ant.value)>=0?ant.value:(ms.length===1?ms[0]:''),precosForm(),horasForm());
 }
 $('f-mods').onchange=atualizaQual;$('f-vou').onchange=atualizaQual;
-$('f-mods').oninput=function(ev){if(ev.target.classList.contains('fp'))atualizaQual();};
+$('f-mods').oninput=function(ev){if(ev.target.classList.contains('fp')||ev.target.classList.contains('fh'))atualizaQual();};
 async function abrir(e,dia,kind){
   if(!(await garantirChave()))return;
   if(!(await garantirNome()))return;
@@ -515,12 +520,13 @@ async function abrir(e,dia,kind){
   $('dlg-t').textContent=e?(evt?'Editar evento':'Editar prova'):(evt?'Novo evento':'Nova prova');
   $('l-nome').textContent=evt?'Nome do evento (ex.: Jantar de Natal)':'Nome da prova';
   $('l-notas').textContent=evt?'Descrição':'Notas';
+  $('g-hora').style.display=evt?'block':'none';
   $('g-fim').style.display=$('g-mods').style.display=$('g-link').style.display=evt?'none':'block';
   $('g-valor').style.display=evt?'block':'none';
-  $('f-nome').value=e?e.nome:'';$('f-data').value=e?e.data:(dia||'');$('f-fim').value=e&&e.fim?e.fim:'';
+  $('f-nome').value=e?e.nome:'';$('f-data').value=toBR(e?e.data:(dia||''));$('f-fim').value=toBR(e&&e.fim?e.fim:'');
   $('f-hora').value=e?e.hora||'':'';
-  var sel=e?(e.modalidades||[]):[],pr=e?(e.precos||{}):{};
-  $('f-mods').innerHTML=MODS.map(function(m){return '<div class="opm"><label class="op"><input type="checkbox" class="fm" value="'+esc(m)+'"'+(sel.indexOf(m)>=0?' checked':'')+'> '+esc(m)+'</label><input class="fp" data-m="'+esc(m)+'" inputmode="decimal" placeholder="€" value="'+esc(pr[m]||'')+'" aria-label="Valor da inscrição, '+esc(m)+'"></div>';}).join('');
+  var sel=e?(e.modalidades||[]):[],pr=e?(e.precos||{}):{},hr=e?(e.horas||{}):{};
+  $('f-mods').innerHTML=MODS.map(function(m){return '<div class="opm"><label class="op"><input type="checkbox" class="fm" value="'+esc(m)+'"'+(sel.indexOf(m)>=0?' checked':'')+'> '+esc(m)+'</label><div class="opi"><div><label>Hora de início</label><input type="time" class="fh" data-m="'+esc(m)+'" value="'+esc(hr[m]||'')+'"></div><div><label>Valor (€)</label><input class="fp" data-m="'+esc(m)+'" inputmode="decimal" placeholder="€" value="'+esc(pr[m]||'')+'"></div></div></div>';}).join('');
   $('f-valor').value=e?e.valor||'':'';
   $('f-local').value=e?e.local||'':'';$('f-link').value=e?e.link||'':'';$('f-notas').value=e?e.notas||'':'';
   $('f-vou').checked=true;$('l-vou').style.display=e?'none':'flex';
@@ -540,8 +546,10 @@ $('f-del').onclick=async function(){
 $('frm').onsubmit=function(ev){
   ev.preventDefault();
   var evt=formKind==='evento';
-  var nome=$('f-nome').value.trim(),data=$('f-data').value,fim=evt?'':$('f-fim').value;
-  if(!nome||!data)return;
+  var nome=$('f-nome').value.trim(),data=dv('f-data'),fim=evt?'':dv('f-fim');
+  if(!nome)return;
+  if(!data){toast('Escreve a data no formato dd/mm/aaaa (ex.: 28/02/2027).');return;}
+  if(!evt&&$('f-fim').value.trim()&&!fim){toast('A data final tem de ser dd/mm/aaaa.');return;}
   if(data<'2020-01-01'||data>'2100-12-31'||(fim&&(fim<'2020-01-01'||fim>'2100-12-31'))){toast('Confirma o ano da data (4 algarismos, ex.: 2027).');return;}
   if(fim&&fim<data){toast('A data final é antes da inicial.');return;}
   var ms=evt?[]:mods(),qual=document.querySelector('input[name=fq]:checked');
@@ -549,7 +557,7 @@ $('frm').onsubmit=function(ev){
   var link=evt?'':$('f-link').value.trim();
   if(link&&!/^https?:\/\//i.test(link))link='https://'+link;
   var evento={id:editId||'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),kind:formKind,nome:nome,data:data,fim:fim&&fim!==data?fim:'',
-    hora:$('f-hora').value,modalidades:ms,precos:evt?{}:precosForm(),valor:evt?$('f-valor').value.trim():'',
+    hora:evt?$('f-hora').value:'',horas:evt?{}:horasForm(),modalidades:ms,precos:evt?{}:precosForm(),valor:evt?$('f-valor').value.trim():'',
     local:$('f-local').value.trim(),link:link,notas:$('f-notas').value.trim()};
   var n=ld('nome','');
   if(editId)agir({tipo:'editar',evento:evento,autor:n});

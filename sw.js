@@ -1,4 +1,4 @@
-const C = 'trail-v4'; // sobe a cada publicação
+const C = 'trail-v5'; // sobe a cada publicação
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('trail-') && k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim()));
