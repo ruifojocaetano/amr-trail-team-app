@@ -1,0 +1,6 @@
+chave*
+*.token
+.claude/
+.vscode/
+*.xlsx
+PADROES*.md
