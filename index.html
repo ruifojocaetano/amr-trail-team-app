@@ -198,6 +198,7 @@ var MODS=['Trail Longo 31 km','Trail Curto 21 km','Mini Trail 14 km','Caminhada 
 var dados=ld('dados',{eventos:[],aplicados:[],perfis:{}});
 var pend=ld('pend',[]);
 var vista='cal', mes=null, diaSel=null, editId=null, formKind='prova', perfisAtual={};
+var ahash=PIN_HASH;
 var admin=sessionStorage.getItem('trail_admin')==='1';
 
 // ---------- diálogos próprios (em vez de prompt/confirm, que mostram o endereço do site) ----------
@@ -310,6 +311,7 @@ function fimDe(e){return e.fim&&e.fim>e.data?e.fim:e.data;}
 // ---------- estado (publicado + pedidos pendentes) ----------
 function estado(){
   var ev={},vao={},perf=Object.assign({},dados.perfis||{});
+  ahash=dados.adminHash||PIN_HASH;
   dados.eventos.forEach(function(e){ev[e.id]=Object.assign({},e);vao[e.id]={};(e.vao||[]).forEach(function(v){if(typeof v==='string')vao[e.id][v]='';else vao[e.id][v.n]=v.d||'';});});
   var ap={};(dados.aplicados||[]).forEach(function(i){ap[i]=1;});
   pend.filter(function(a){return !ap[a.id];}).sort(function(a,b){return a.ts<b.ts?-1:a.ts>b.ts?1:a.id<b.id?-1:1;}).forEach(function(a){
@@ -319,6 +321,7 @@ function estado(){
     else if(a.tipo==='vou'&&ev[a.evento]){vao[a.evento][a.nome]=a.dist||'';}
     else if(a.tipo==='naovou'&&ev[a.evento]){delete vao[a.evento][a.nome];}
     else if(a.tipo==='perfil'){if(a.foto)perf[a.nome]=a.foto;else delete perf[a.nome];}
+    else if(a.tipo==='adminPin'){if(a.antigo===ahash)ahash=a.novo;}
     else if(a.tipo==='removerNome'){delete perf[a.nome];Object.keys(vao).forEach(function(i){delete vao[i][a.nome];});}
   });
   perfisAtual=perf;
@@ -565,7 +568,7 @@ $('adm').onclick=async function(){
   if(!admin){
     var p=await perguntar({titulo:'Administrador',texto:'Escreve o código de administrador.',input:true,tipo:'password',ph:'Código',ok:'Entrar'});
     if(!p)return;
-    if((await sha('amr|'+p))!==PIN_HASH){toast('Código errado.');return;}
+    if((await sha('amr|'+p))!==ahash){toast('Código errado.');return;}
     admin=true;sessionStorage.setItem('trail_admin','1');
   }
   painelAdmin();
@@ -586,6 +589,10 @@ function painelAdmin(){
     +'<label for="a-k">Chave nova</label><input id="a-k" placeholder="Cola aqui a chave" autocomplete="off">'
     +'<div class="bt"><button class="b p" id="a-gk">Guardar chave</button><button class="b" id="a-cl">📋 Copiar link para os membros</button></div>'
     +'<div style="margin-top:10px;font-size:15px;color:var(--tx2)">'+(ld('chave','')?'Este telemóvel tem uma chave guardada.':'Este telemóvel não tem chave.')+'</div>';
+  h+='<h3 style="margin:18px 0 4px;font-size:17px">Código de administrador</h3>'
+    +'<label for="a-p1">Código novo (mínimo 4 algarismos)</label><input id="a-p1" type="password" inputmode="numeric" maxlength="20" autocomplete="off">'
+    +'<label for="a-p2">Repete o código novo</label><input id="a-p2" type="password" inputmode="numeric" maxlength="20" autocomplete="off">'
+    +'<div class="bt"><button class="b p" id="a-pin">Alterar código</button></div>';
   $('a-c').innerHTML=h;
   $('a-c').onclick=async function(ev){
     var b=ev.target.closest('button');if(!b)return;
@@ -594,6 +601,13 @@ function painelAdmin(){
       if(!(await perguntar({titulo:'Eliminar pessoa',texto:'Eliminar "'+p.n+'" de todas as listas?',ok:'Eliminar',perigo:true})))return;
       if(!(await garantirChave()))return;
       agir({tipo:'removerNome',nome:p.n});toast('Pessoa eliminada.');painelAdmin();
+    }else if(b.id==='a-pin'){
+      var p1=$('a-p1').value.trim(),p2=$('a-p2').value.trim();
+      if(!/^\d{4,20}$/.test(p1)){toast('O código deve ter só algarismos (mínimo 4).');return;}
+      if(p1!==p2){toast('Os dois códigos não são iguais.');return;}
+      if(!(await garantirChave()))return;
+      var nh=await sha('amr|'+p1);if(!nh){toast('Este navegador não permite alterar o código.');return;}
+      agir({tipo:'adminPin',antigo:ahash,novo:nh});toast('Código alterado. Vale para todos os telemóveis dentro de 1 minuto.');painelAdmin();
     }else if(b.id==='a-gk'){
       var k=$('a-k').value.trim();var m=/chave=([^&\s]+)/.exec(k);if(m)k=decodeURIComponent(m[1]);
       if(!k){toast('Cola primeiro a chave nova.');return;}
