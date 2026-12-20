@@ -188,6 +188,18 @@ input,textarea{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--
   </div>
 </dialog>
 
+<!-- importar cópia -->
+<dialog id="dlgR">
+  <div class="fm2">
+    <div class="corpo"><h2>Importar cópia de segurança</h2><p id="r-x" style="margin:0 0 8px"></p>
+      <label class="op"><input type="radio" name="rmodo" value="juntar" checked> <span>Juntar<br><small style="color:var(--tx2)">Repõe o que falta ou mudou. Não apaga nada do que existe agora.</small></span></label>
+      <label class="op"><input type="radio" name="rmodo" value="substituir"> <span>Substituir tudo<br><small style="color:var(--tx2)">Fica exatamente como a cópia. Apaga o que não estiver nela.</small></span></label>
+    </div>
+    <div class="rod"><button type="button" class="b" id="r-canc">Cancelar</button><button type="button" class="b p" id="r-ok">Importar</button></div>
+  </div>
+</dialog>
+<input type="file" id="a-file" accept=".json,application/json" style="display:none">
+
 <script>
 (function(){
 'use strict';
@@ -329,6 +341,11 @@ function estado(){
     else if(a.tipo==='vou'&&ev[a.evento]){vao[a.evento][a.nome]=a.dist||'';}
     else if(a.tipo==='naovou'&&ev[a.evento]){delete vao[a.evento][a.nome];}
     else if(a.tipo==='perfil'){if(a.foto)perf[a.nome]=a.foto;else delete perf[a.nome];}
+    else if(a.tipo==='restaurar'){
+      if(a.modo==='substituir'){ev={};vao={};perf={};}
+      (a.eventos||[]).forEach(function(x){var c=Object.assign({},x);delete c.vao;ev[x.id]=c;vao[x.id]=vao[x.id]||{};(x.vao||[]).forEach(function(v){vao[x.id][v.n]=v.d||'';});});
+      Object.assign(perf,a.perfis||{});
+    }
     else if(a.tipo==='adminPin'){if(a.antigo===ahash)ahash=a.novo;}
     else if(a.tipo==='removerNome'){delete perf[a.nome];Object.keys(vao).forEach(function(i){delete vao[i][a.nome];});}
   });
@@ -632,6 +649,56 @@ async function fazerBackup(){
     sv('bk_ultimo',{t:d.toISOString(),d:dest==='github'?'GitHub':dest==='drive'?'Drive':'ficheiro'});
   }catch(e){toast('A cópia falhou. Verifica a ligação e tenta de novo.');}
 }
+var KEYS=['id','kind','nome','data','fim','hora','horas','modalidades','precos','valor','local','link','notas','dist','autor'];
+var copias=[];
+function limparBackup(j){
+  if(!j||!Array.isArray(j.eventos))return null;
+  var evs=[];
+  j.eventos.forEach(function(x){
+    if(!x||typeof x.id!=='string'||typeof x.nome!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(x.data||''))return;
+    var c={};KEYS.forEach(function(k){if(x[k]!==undefined)c[k]=x[k];});
+    c.vao=(Array.isArray(x.vao)?x.vao:[]).map(function(v){return typeof v==='string'?{n:v,d:''}:{n:String((v&&v.n)||''),d:String((v&&v.d)||'')};}).filter(function(v){return v.n;});
+    evs.push(c);
+  });
+  var pf={};
+  if(j.perfis&&typeof j.perfis==='object'&&!Array.isArray(j.perfis))Object.keys(j.perfis).forEach(function(n){if(typeof j.perfis[n]==='string'&&/^fotos\//.test(j.perfis[n]))pf[n]=j.perfis[n];});
+  return {eventos:evs,perfis:pf};
+}
+function rotuloCopia(nome){
+  var m=/^(manual|automatico)_(\d{4})-(\d{2})-(\d{2})(?:_(\d{2})h(\d{2}))?\.json$/.exec(nome);
+  if(!m)return nome;
+  return (m[1]==='manual'?'Manual':'Automática')+' · '+m[4]+'/'+m[3]+'/'+m[2]+(m[5]?' às '+m[5]+':'+m[6]:'');
+}
+function carregarCopias(){
+  var h={'Accept':'application/vnd.github+json'};if(ld('chave',''))h.Authorization='Bearer '+ld('chave','');
+  fetch('https://api.github.com/repos/'+REPO+'/contents/backups?t='+Date.now(),{headers:h}).then(function(r){return r.ok?r.json():[];}).then(function(l){
+    var el=$('a-bl');if(!el)return;
+    copias=(Array.isArray(l)?l:[]).filter(function(f){return /\.json$/.test(f.name);}).sort(function(a,b){return a.name<b.name?1:-1;}).slice(0,60);
+    copias.forEach(function(c){c.rotulo=rotuloCopia(c.name);});
+    el.innerHTML=copias.length?copias.map(function(c,i){return '<div class="pess"><div class="n">'+esc(c.rotulo)+'<small>'+Math.max(1,Math.round(c.size/1024))+' KB</small></div><button class="b pq" data-bk="'+i+'">Importar</button></div>';}).join(''):'Ainda não há cópias no GitHub.';
+  }).catch(function(){var el=$('a-bl');if(el)el.textContent='Não consegui carregar a lista (sem ligação?).';});
+}
+function abrirRestauro(bk,titulo){
+  var atual=estado().length,np=bk.eventos.reduce(function(t,e){return t+e.vao.length;},0);
+  $('r-x').innerHTML='<b>'+esc(titulo)+'</b><br>Tem '+bk.eventos.length+' provas/eventos e '+np+' presenças.<br>Agora existem '+atual+' provas/eventos.';
+  document.querySelector('input[name=rmodo][value=juntar]').checked=true;
+  $('r-canc').onclick=function(){$('dlgR').close();};
+  $('r-ok').onclick=async function(){
+    var modo=document.querySelector('input[name=rmodo]:checked').value;
+    if(modo==='substituir'&&!(await perguntar({titulo:'Substituir tudo',texto:'Vai apagar o que não estiver nesta cópia. Continuar?',ok:'Substituir',perigo:true})))return;
+    if(!(await garantirChave()))return;
+    $('dlgR').close();
+    agir({tipo:'restaurar',modo:modo,eventos:bk.eventos,perfis:bk.perfis});
+    toast('Cópia importada. Aparece para todos dentro de 1 minuto.');
+  };
+  $('dlgR').showModal();
+}
+$('a-file').onchange=function(){
+  var f=this.files[0];this.value='';if(!f)return;
+  var r=new FileReader();
+  r.onload=function(){try{var j=limparBackup(JSON.parse(r.result));if(!j)throw 0;abrirRestauro(j,'Ficheiro: '+f.name);}catch(e){toast('Esse ficheiro não é uma cópia válida.');}};
+  r.readAsText(f);
+};
 function painelAdmin(){
   var h='<h2>Administrador</h2><h3 style="margin:14px 0 4px;font-size:17px">Pessoas</h3>';
   var ps=pessoas();
@@ -646,8 +713,9 @@ function painelAdmin(){
   h+='<h3 style="margin:18px 0 4px;font-size:17px">Cópia de segurança (provas e eventos)</h3>'
     +'<p style="margin:0 0 6px;font-size:15px;color:var(--tx2)">Escolhe para onde vai a cópia. A escolha fica memorizada neste telemóvel e podes mudá-la quando quiseres. Além disto, o GitHub faz uma cópia automática todas as segundas-feiras (pasta «backups» do repositório de dados).</p>'
     +[['github','☁️ GitHub (pasta «backups», automático)'],['drive','📁 Google Drive (abre a partilha: escolhe «Drive»)'],['ficheiro','💾 Só descarregar o ficheiro']].map(function(o){return '<label class="op"><input type="radio" name="bkd" value="'+o[0]+'"'+(bd===o[0]?' checked':'')+'> '+o[1]+'</label>';}).join('')
-    +'<div class="bt"><button class="b p" id="a-bk">Fazer cópia agora</button></div>'
+    +'<div class="bt"><button class="b p" id="a-bk">Fazer cópia agora</button><button class="b" id="a-imp">📥 Importar ficheiro</button></div>'
     +'<div style="margin-top:6px;font-size:15px;color:var(--tx2)">'+(ult?'Última cópia feita aqui: '+esc(new Date(ult.t).toLocaleString('pt-PT'))+' ('+esc(ult.d)+')':'Ainda não fizeste nenhuma cópia neste telemóvel.')+'</div>';
+  h+='<h3 style="margin:18px 0 4px;font-size:17px">Cópias guardadas no GitHub</h3><div id="a-bl" style="color:var(--tx2);font-size:15px">A carregar…</div>';
   h+='<h3 style="margin:18px 0 4px;font-size:17px">Código de administrador</h3>'
     +'<label for="a-p1">Código novo (mínimo 4 algarismos)</label><input id="a-p1" type="password" inputmode="numeric" maxlength="20" autocomplete="off">'
     +'<label for="a-p2">Repete o código novo</label><input id="a-p2" type="password" inputmode="numeric" maxlength="20" autocomplete="off">'
@@ -660,6 +728,12 @@ function painelAdmin(){
       if(!(await perguntar({titulo:'Eliminar pessoa',texto:'Eliminar "'+p.n+'" de todas as listas?',ok:'Eliminar',perigo:true})))return;
       if(!(await garantirChave()))return;
       agir({tipo:'removerNome',nome:p.n});toast('Pessoa eliminada.');painelAdmin();
+    }else if(b.dataset.bk!==undefined){
+      var c=copias[+b.dataset.bk];b.disabled=true;
+      try{var r=await fetch(c.download_url+'?t='+Date.now());var j=limparBackup(await r.json());if(!j)throw 0;abrirRestauro(j,c.rotulo);}catch(e){toast('Não consegui ler essa cópia.');}
+      b.disabled=false;
+    }else if(b.id==='a-imp'){
+      $('a-file').click();
     }else if(b.id==='a-bk'){
       b.disabled=true;await fazerBackup();b.disabled=false;painelAdmin();
     }else if(b.id==='a-pin'){
@@ -680,6 +754,7 @@ function painelAdmin(){
     }
   };
   $('a-c').onchange=function(ev){if(ev.target.name==='bkd'){sv('bk_dest',ev.target.value);toast('Destino da cópia memorizado.');}};
+  carregarCopias();
   if(!$('dlgA').open)$('dlgA').showModal();
 }
 $('a-ok').onclick=function(){$('dlgA').close();};
