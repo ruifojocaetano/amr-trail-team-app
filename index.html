@@ -56,6 +56,8 @@ dialog form{display:flex;flex-direction:column;min-height:0;max-height:92dvh}
 .corpo h2{margin:0 0 8px}
 label{display:block;font-weight:600;margin:12px 0 4px;font-size:16px}
 input,textarea{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);min-height:48px}
+.op{display:flex;gap:12px;align-items:center;margin:0;padding:10px 4px;font-weight:500;font-size:18px}
+.op input{width:28px;min-height:28px;flex:none}
 .dois{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .rod{display:flex;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--bd);background:var(--card)}
 .rod button{flex:1}
@@ -85,23 +87,33 @@ input,textarea{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--
       <label for="f-nome">Nome da prova</label>
       <input id="f-nome" required maxlength="120" autocomplete="off">
       <div class="dois">
-        <div><label for="f-data">Data</label><input id="f-data" type="date" required></div>
-        <div><label for="f-fim">Até (se durar +1 dia)</label><input id="f-fim" type="date"></div>
+        <div><label for="f-data">Data</label><input id="f-data" type="date" required min="2020-01-01" max="2100-12-31"></div>
+        <div><label for="f-fim">Até (se durar +1 dia)</label><input id="f-fim" type="date" min="2020-01-01" max="2100-12-31"></div>
       </div>
+      <label for="f-hora">Hora de início da prova</label>
+      <input id="f-hora" type="time">
       <label for="f-local">Local</label>
       <input id="f-local" maxlength="120" autocomplete="off">
-      <label for="f-dist">Distâncias (ex.: 12K, 25K, 42K)</label>
-      <input id="f-dist" maxlength="80" autocomplete="off">
+      <label>Provas que existem (marca as que se aplicam)</label>
+      <div id="f-mods"></div>
       <label for="f-link">Link (site / inscrição)</label>
       <input id="f-link" type="url" inputmode="url" placeholder="https://" maxlength="300">
       <label for="f-notas">Notas</label>
       <textarea id="f-notas" rows="2" maxlength="400"></textarea>
       <label id="l-vou" style="display:flex;gap:10px;align-items:center;margin-top:16px"><input id="f-vou" type="checkbox" checked style="width:28px;min-height:28px"> Eu vou a esta prova</label>
+      <div id="f-qualw" style="display:none"><label>A que prova vais?</label><div id="f-qual"></div></div>
     </div>
     <div class="rod">
       <button type="button" class="b" id="f-canc">Cancelar</button>
       <button type="submit" class="b p" id="f-ok">Guardar</button>
     </div>
+  </form>
+</dialog>
+
+<dialog id="dlg2">
+  <form method="dialog" id="frm2">
+    <div class="corpo"><h2 id="d2-t">A que prova vais?</h2><div id="d2-op"></div></div>
+    <div class="rod"><button type="button" class="b" id="d2-canc">Cancelar</button><button type="submit" class="b p">Confirmar</button></div>
   </form>
 </dialog>
 
@@ -153,7 +165,9 @@ $('quem').textContent=ld('nome','')?'👤 '+ld('nome',''):'👤 Quem és?';
 function pad(n){return n<10?'0'+n:''+n;}
 function iso(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
 function pd(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2]);}
-function fmt(s){var d=pd(s);return DSEM[(d.getDay()+6)%7]+', '+d.getDate()+' '+MESES[d.getMonth()].slice(0,3);}
+function fmt(s){var d=pd(s);return DSEM[(d.getDay()+6)%7]+', '+d.getDate()+' '+MESES[d.getMonth()].slice(0,3)+(d.getFullYear()!==new Date().getFullYear()?' '+d.getFullYear():'');}
+var MODS=['Trail Longo 31 km','Trail Curto 21 km','Mini Trail 14 km','Caminhada 14 km'];
+function vaiEu(e){var n=ld('nome','');return e.vao.filter(function(v){return v.n===n;})[0];}
 function fmtEv(e){return e.fim&&e.fim>e.data?fmt(e.data)+' → '+fmt(e.fim):fmt(e.data);}
 var HOJE=iso(new Date());
 mes=HOJE.slice(0,7);
@@ -161,16 +175,16 @@ mes=HOJE.slice(0,7);
 // ---------- estado (publicado + pedidos pendentes) ----------
 function estado(){
   var ev={},vao={};
-  dados.eventos.forEach(function(e){ev[e.id]=Object.assign({},e);vao[e.id]={};(e.vao||[]).forEach(function(n){vao[e.id][n]=1;});});
+  dados.eventos.forEach(function(e){ev[e.id]=Object.assign({},e);vao[e.id]={};(e.vao||[]).forEach(function(v){if(typeof v==='string')vao[e.id][v]='';else vao[e.id][v.n]=v.d||'';});});
   var ap={};(dados.aplicados||[]).forEach(function(i){ap[i]=1;});
   pend.filter(function(a){return !ap[a.id];}).sort(function(a,b){return a.ts<b.ts?-1:a.ts>b.ts?1:a.id<b.id?-1:1;}).forEach(function(a){
     if(a.tipo==='evento'){ev[a.evento.id]=Object.assign({autor:a.autor},a.evento);vao[a.evento.id]=vao[a.evento.id]||{};}
     else if(a.tipo==='editar'&&ev[a.evento.id]){Object.assign(ev[a.evento.id],a.evento);}
     else if(a.tipo==='apagar'){delete ev[a.evento];}
-    else if(a.tipo==='vou'&&ev[a.evento]){vao[a.evento][a.nome]=1;}
+    else if(a.tipo==='vou'&&ev[a.evento]){vao[a.evento][a.nome]=a.dist||'';}
     else if(a.tipo==='naovou'&&ev[a.evento]){delete vao[a.evento][a.nome];}
   });
-  return Object.keys(ev).map(function(id){var e=ev[id];e.vao=Object.keys(vao[id]||{}).sort();return e;})
+  return Object.keys(ev).map(function(id){var e=ev[id];e.vao=Object.keys(vao[id]||{}).sort().map(function(n){return{n:n,d:vao[id][n]};});return e;})
     .sort(function(a,b){return a.data<b.data?-1:a.data>b.data?1:a.nome<b.nome?-1:1;});
 }
 function fimDe(e){return e.fim&&e.fim>e.data?e.fim:e.data;}
@@ -220,31 +234,51 @@ function toast(t){var e=$('toast');e.textContent=t;e.style.display='block';clear
 function vou(id,sim){
   if(!pedirChave())return;
   var n=pedirNome();if(!n)return;
-  agir({tipo:sim?'vou':'naovou',evento:id,nome:n});
-  toast(sim?'Boa! Marcaste que também vais. 🏃':'Ok, retirei a tua presença.');
+  if(!sim){agir({tipo:'naovou',evento:id,nome:n});toast('Ok, retirei a tua presença.');return;}
+  var e=estado().filter(function(x){return x.id===id;})[0];
+  var ms=(e&&e.modalidades)||[];
+  if(!ms.length){agir({tipo:'vou',evento:id,nome:n,dist:''});toast('Boa! Marcaste que também vais. 🏃');return;}
+  var atual=e&&vaiEu(e);
+  $('d2-op').innerHTML=radios(ms,'m2',atual?atual.d:(ms.length===1?ms[0]:''));
+  $('dlg2').dataset.id=id;$('dlg2').showModal();
 }
+function radios(ms,nome,sel){return ms.map(function(m){return '<label class="op"><input type="radio" name="'+nome+'" value="'+esc(m)+'"'+(m===sel?' checked':'')+'> '+esc(m)+'</label>';}).join('');}
+$('d2-canc').onclick=function(){$('dlg2').close();};
+$('frm2').onsubmit=function(ev){
+  ev.preventDefault();
+  var r=document.querySelector('input[name=m2]:checked');
+  if(!r){toast('Escolhe a prova a que vais.');return;}
+  $('dlg2').close();
+  agir({tipo:'vou',evento:$('dlg2').dataset.id,nome:ld('nome',''),dist:r.value});
+  toast('Boa! Marcaste que também vais. 🏃');
+};
 function ics(e){
   var f=function(s){return s.replace(/-/g,'');};
   var fim=pd(fimDe(e));fim.setDate(fim.getDate()+1);
   var t=function(s){return String(s||'').replace(/[\\;,]/g,function(c){return '\\'+c;}).replace(/\n/g,'\\n');};
+  var hh=e.hora?e.hora.replace(':','')+'00':'';
+  var ini=hh?'DTSTART:'+f(e.data)+'T'+hh:'DTSTART;VALUE=DATE:'+f(e.data);
+  var fm=hh?'DTEND:'+f(fimDe(e))+'T235900':'DTEND;VALUE=DATE:'+f(iso(fim));
   var txt=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//AMR Trail Team//PT','BEGIN:VEVENT','UID:'+e.id+'@amr-trail-team','DTSTAMP:'+f(HOJE)+'T000000Z',
-    'DTSTART;VALUE=DATE:'+f(e.data),'DTEND;VALUE=DATE:'+f(iso(fim)),'SUMMARY:'+t(e.nome),'LOCATION:'+t(e.local),
-    'DESCRIPTION:'+t([e.dist,e.link,e.notas].filter(Boolean).join(' | ')),'END:VEVENT','END:VCALENDAR'].join('\r\n');
+    ini,fm,'SUMMARY:'+t(e.nome),'LOCATION:'+t(e.local),
+    'DESCRIPTION:'+t([(e.modalidades||[]).join(', ')||e.dist,e.link,e.notas].filter(Boolean).join(' | ')),'END:VEVENT','END:VCALENDAR'].join('\r\n');
   var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/calendar'}));a.download=e.nome.replace(/[^\w]+/g,'_')+'.ics';
   document.body.appendChild(a);a.click();a.remove();
 }
 
 // ---------- vista ----------
 function cartao(e){
-  var eu=ld('nome','');var vai=eu&&e.vao.indexOf(eu)>=0;
+  var meu=vaiEu(e);var vai=!!meu;
   var pass=fimDe(e)<HOJE;
+  var ms=(e.modalidades&&e.modalidades.length)?e.modalidades.join(' · '):e.dist;
   return '<div class="ev" data-id="'+esc(e.id)+'"><h3>'+esc(e.nome)+'</h3>'
-    +'<div class="q">📅 '+esc(fmtEv(e))+(e.local?' · 📍 '+esc(e.local):'')+(e.dist?' · 🏔️ '+esc(e.dist):'')+'</div>'
+    +'<div class="q">📅 '+esc(fmtEv(e))+(e.hora?' às '+esc(e.hora):'')+(e.local?' · 📍 '+esc(e.local):'')+'</div>'
+    +(ms?'<div class="q">🏔️ '+esc(ms)+'</div>':'')
     +(e.notas?'<div class="q">'+esc(e.notas)+'</div>':'')
     +(/^https?:\/\//i.test(e.link||'')?'<div><a href="'+esc(e.link)+'" target="_blank" rel="noopener">🔗 Site / inscrição</a></div>':'')
-    +'<div class="vao">'+(e.vao.length?'<b>'+e.vao.length+(e.vao.length===1?' vai':' vão')+':</b> '+esc(e.vao.join(', ')):'Ainda ninguém marcou presença.')+'</div>'
+    +'<div class="vao">'+(e.vao.length?'<b>'+e.vao.length+(e.vao.length===1?' vai':' vão')+':</b> '+e.vao.map(function(v){return esc(v.n)+(v.d?' <span style="color:var(--tx2)">('+esc(v.d)+')</span>':'');}).join(', '):'Ainda ninguém marcou presença.')+'</div>'
     +'<div class="bt">'
-    +(pass?'':(vai?'<button class="b ok" data-a="nao">✓ Eu vou (retirar)</button>':'<button class="b p" data-a="sim">🙋 Eu também vou!</button>'))
+    +(pass?'':(vai?'<button class="b ok" data-a="nao">✓ Eu vou (retirar)</button>'+((e.modalidades&&e.modalidades.length>1)?'<button class="b pq" data-a="sim">Mudar de prova</button>':''):'<button class="b p" data-a="sim">🙋 Eu também vou!</button>'))
     +'<button class="b pq" data-a="ics">📆 Telemóvel</button>'
     +'<button class="b pq" data-a="edit">✏️ Editar</button>'
     +'</div></div>';
@@ -311,7 +345,7 @@ function similares(){
 function mostrarSimil(){
   var s=similares(),h='';
   if(s.length)h='<div class="aviso"><b>Já existe uma prova parecida nesta data:</b>'+s.map(function(e){
-    var vai=e.vao.indexOf(ld('nome',''))>=0;
+    var vai=!!vaiEu(e);
     return '<div style="margin-top:8px">'+esc(e.nome)+' ('+esc(fmtEv(e))+'; '+e.vao.length+' a ir)<br>'
       +(vai?'<i>Já marcaste que vais.</i>':'<button type="button" class="b p" data-j="'+esc(e.id)+'" style="margin-top:6px">🙋 Só quero marcar que também vou</button>')+'</div>';}).join('')
     +'<div style="margin-top:8px;font-size:14px">Se for outra prova diferente, continua a preencher.</div></div>';
@@ -319,15 +353,25 @@ function mostrarSimil(){
 }
 $('simil').onclick=function(ev){var b=ev.target.closest('button[data-j]');if(b){$('dlg').close();vou(b.dataset.j,true);}};
 ['f-nome','f-data','f-fim'].forEach(function(i){$(i).addEventListener('input',mostrarSimil);});
+function mods(){return Array.prototype.map.call(document.querySelectorAll('.fm:checked'),function(i){return i.value;});}
+function atualizaQual(){
+  var ms=mods(),ant=document.querySelector('input[name=fq]:checked');
+  var w=$('f-qualw');w.style.display=(!editId&&$('f-vou').checked&&ms.length)?'block':'none';
+  $('f-qual').innerHTML=radios(ms,'fq',ant&&ms.indexOf(ant.value)>=0?ant.value:(ms.length===1?ms[0]:''));
+}
+$('f-mods').onchange=atualizaQual;$('f-vou').onchange=atualizaQual;
 function abrir(e,dia){
   if(!pedirChave())return;
   if(!pedirNome())return;
   editId=e?e.id:null;
   $('dlg-t').textContent=e?'Editar prova':'Nova prova';
   $('f-nome').value=e?e.nome:'';$('f-data').value=e?e.data:(dia||'');$('f-fim').value=e&&e.fim?e.fim:'';
-  $('f-local').value=e?e.local||'':'';$('f-dist').value=e?e.dist||'':'';$('f-link').value=e?e.link||'':'';$('f-notas').value=e?e.notas||'':'';
+  $('f-hora').value=e?e.hora||'':'';
+  var sel=e?(e.modalidades||[]):[];
+  $('f-mods').innerHTML=MODS.map(function(m){return '<label class="op"><input type="checkbox" class="fm" value="'+esc(m)+'"'+(sel.indexOf(m)>=0?' checked':'')+'> '+esc(m)+'</label>';}).join('');
+  $('f-local').value=e?e.local||'':'';$('f-link').value=e?e.link||'':'';$('f-notas').value=e?e.notas||'':'';
   $('f-vou').checked=true;$('l-vou').style.display=e?'none':'flex';
-  $('simil').innerHTML='';mostrarSimil();
+  $('simil').innerHTML='';mostrarSimil();atualizaQual();
   $('dlg').showModal();
 }
 $('novo').onclick=function(){abrir(null,diaSel);};
@@ -336,14 +380,18 @@ $('frm').onsubmit=function(ev){
   ev.preventDefault();
   var nome=$('f-nome').value.trim(),data=$('f-data').value,fim=$('f-fim').value;
   if(!nome||!data)return;
+  if(data<'2020-01-01'||data>'2100-12-31'||(fim&&(fim<'2020-01-01'||fim>'2100-12-31'))){toast('Confirma o ano da data (tem de ter 4 algarismos, ex.: 2027).');return;}
   if(fim&&fim<data){toast('A data final é antes da inicial.');return;}
+  var ms=mods(),qual=document.querySelector('input[name=fq]:checked');
+  if(!editId&&$('f-vou').checked&&ms.length&&!qual){toast('Escolhe a que prova vais.');return;}
   var link=$('f-link').value.trim();
   if(link&&!/^https?:\/\//i.test(link))link='https://'+link;
   var evento={id:editId||'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),nome:nome,data:data,fim:fim&&fim!==data?fim:'',
-    local:$('f-local').value.trim(),dist:$('f-dist').value.trim(),link:link,notas:$('f-notas').value.trim()};
+    hora:$('f-hora').value,modalidades:ms,
+    local:$('f-local').value.trim(),link:link,notas:$('f-notas').value.trim()};
   var n=ld('nome','');
   if(editId)agir({tipo:'editar',evento:evento,autor:n});
-  else{agir({tipo:'evento',evento:evento,autor:n});if($('f-vou').checked)agir({tipo:'vou',evento:evento.id,nome:n});}
+  else{agir({tipo:'evento',evento:evento,autor:n});if($('f-vou').checked)agir({tipo:'vou',evento:evento.id,nome:n,dist:qual?qual.value:''});}
   $('dlg').close();
   mes=data.slice(0,7);diaSel=data;vista='cal';render();
   toast(editId?'Prova atualizada.':'Prova adicionada! 🎉');
