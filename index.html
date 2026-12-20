@@ -605,6 +605,33 @@ function pessoas(){
   Object.keys(perfisAtual).forEach(function(n){s[n]=s[n]||0;});
   return Object.keys(s).sort().map(function(n){return{n:n,c:s[n]};});
 }
+function descarregar(file){var a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;document.body.appendChild(a);a.click();a.remove();}
+async function fazerBackup(){
+  var dest=ld('bk_dest','github'),d=new Date();
+  var txt=JSON.stringify({app:'AMR Trail Team APP',geradoEm:d.toISOString(),eventos:estado(),perfis:perfisAtual},null,1);
+  var hm=pad(d.getHours())+'h'+pad(d.getMinutes());
+  var nome='AMR-Trail-backup_'+iso(d)+'_'+hm+'.json';
+  try{
+    if(dest==='github'){
+      if(!(await garantirChave()))return;
+      var r=await fetch('https://api.github.com/repos/'+REPO+'/contents/backups/manual_'+iso(d)+'_'+hm+'.json',{method:'PUT',
+        headers:{'Authorization':'Bearer '+ld('chave',''),'Accept':'application/vnd.github+json','Content-Type':'application/json'},
+        body:JSON.stringify({message:'cópia de segurança',content:b64(txt)})});
+      if(!(r.ok||r.status===422)){toast('Não consegui enviar a cópia (erro '+r.status+').');return;}
+      toast('Cópia enviada para o GitHub. ✔');
+    }else{
+      var f=new File([txt],nome,{type:'application/json'});
+      if(dest==='drive'&&navigator.canShare&&navigator.canShare({files:[f]})){
+        try{await navigator.share({files:[f],title:'Cópia de segurança AMR Trail Team'});}catch(e){if(e&&e.name==='AbortError')return;throw e;}
+      }else{
+        descarregar(f);
+        if(dest==='drive'){toast('Ficheiro descarregado. Carrega-o no Drive.');window.open('https://drive.google.com/drive/my-drive','_blank');}
+        else toast('Ficheiro descarregado. ✔');
+      }
+    }
+    sv('bk_ultimo',{t:d.toISOString(),d:dest==='github'?'GitHub':dest==='drive'?'Drive':'ficheiro'});
+  }catch(e){toast('A cópia falhou. Verifica a ligação e tenta de novo.');}
+}
 function painelAdmin(){
   var h='<h2>Administrador</h2><h3 style="margin:14px 0 4px;font-size:17px">Pessoas</h3>';
   var ps=pessoas();
@@ -615,6 +642,12 @@ function painelAdmin(){
     +'<label for="a-k">Chave nova</label><input id="a-k" placeholder="Cola aqui a chave" autocomplete="off">'
     +'<div class="bt"><button class="b p" id="a-gk">Guardar chave</button><button class="b" id="a-cl">📋 Copiar link para os membros</button></div>'
     +'<div style="margin-top:10px;font-size:15px;color:var(--tx2)">'+(ld('chave','')?'Este telemóvel tem uma chave guardada.':'Este telemóvel não tem chave.')+'</div>';
+  var bd=ld('bk_dest','github'),ult=ld('bk_ultimo',null);
+  h+='<h3 style="margin:18px 0 4px;font-size:17px">Cópia de segurança (provas e eventos)</h3>'
+    +'<p style="margin:0 0 6px;font-size:15px;color:var(--tx2)">Escolhe para onde vai a cópia. A escolha fica memorizada neste telemóvel e podes mudá-la quando quiseres. Além disto, o GitHub faz uma cópia automática todas as segundas-feiras (pasta «backups» do repositório de dados).</p>'
+    +[['github','☁️ GitHub (pasta «backups», automático)'],['drive','📁 Google Drive (abre a partilha: escolhe «Drive»)'],['ficheiro','💾 Só descarregar o ficheiro']].map(function(o){return '<label class="op"><input type="radio" name="bkd" value="'+o[0]+'"'+(bd===o[0]?' checked':'')+'> '+o[1]+'</label>';}).join('')
+    +'<div class="bt"><button class="b p" id="a-bk">Fazer cópia agora</button></div>'
+    +'<div style="margin-top:6px;font-size:15px;color:var(--tx2)">'+(ult?'Última cópia feita aqui: '+esc(new Date(ult.t).toLocaleString('pt-PT'))+' ('+esc(ult.d)+')':'Ainda não fizeste nenhuma cópia neste telemóvel.')+'</div>';
   h+='<h3 style="margin:18px 0 4px;font-size:17px">Código de administrador</h3>'
     +'<label for="a-p1">Código novo (mínimo 4 algarismos)</label><input id="a-p1" type="password" inputmode="numeric" maxlength="20" autocomplete="off">'
     +'<label for="a-p2">Repete o código novo</label><input id="a-p2" type="password" inputmode="numeric" maxlength="20" autocomplete="off">'
@@ -627,6 +660,8 @@ function painelAdmin(){
       if(!(await perguntar({titulo:'Eliminar pessoa',texto:'Eliminar "'+p.n+'" de todas as listas?',ok:'Eliminar',perigo:true})))return;
       if(!(await garantirChave()))return;
       agir({tipo:'removerNome',nome:p.n});toast('Pessoa eliminada.');painelAdmin();
+    }else if(b.id==='a-bk'){
+      b.disabled=true;await fazerBackup();b.disabled=false;painelAdmin();
     }else if(b.id==='a-pin'){
       var p1=$('a-p1').value.trim(),p2=$('a-p2').value.trim();
       if(!/^\d{4,20}$/.test(p1)){toast('O código deve ter só algarismos (mínimo 4).');return;}
@@ -644,6 +679,7 @@ function painelAdmin(){
       (navigator.clipboard?navigator.clipboard.writeText(link):Promise.reject()).then(function(){toast('Link copiado. Envia-o aos membros.');},function(){perguntar({titulo:'Link para os membros',texto:'Copia este link:',input:true,valor:link,ok:'Fechar'});});
     }
   };
+  $('a-c').onchange=function(ev){if(ev.target.name==='bkd'){sv('bk_dest',ev.target.value);toast('Destino da cópia memorizado.');}};
   if(!$('dlgA').open)$('dlgA').showModal();
 }
 $('a-ok').onclick=function(){$('dlgA').close();};
