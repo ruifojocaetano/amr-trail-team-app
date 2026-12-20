@@ -11,110 +11,173 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="AMR Trail">
 <style>
-:root{--az:#2091bd;--az2:#176f92;--bg:#f3f7fa;--card:#fff;--tx:#14232c;--tx2:#52646e;--bd:#d5e1e8;--ok:#1b7a3d;--okbg:#e2f4e8;--av:#8a4b00;--avbg:#fff1dc;--hoje:#ffe9a8}
-@media(prefers-color-scheme:dark){:root{--bg:#0f1a20;--card:#18262e;--tx:#eaf2f6;--tx2:#9db2bd;--bd:#2c404b;--ok:#6fd496;--okbg:#17372436;--av:#ffc47a;--avbg:#3a2a12;--hoje:#5a4a10}}
-*{box-sizing:border-box}html,body{overflow-x:hidden}
-body{margin:0;font:18px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--tx);padding-bottom:calc(96px + env(safe-area-inset-bottom))}
-header{background:var(--az);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5}
-header img{width:44px;height:44px;border-radius:10px}
-header h1{font-size:19px;margin:0;line-height:1.15;flex:1}
-header small{display:block;font-weight:400;font-size:13px;opacity:.9}
-#quem{background:rgba(255,255,255,.2);color:#fff;border:0;border-radius:20px;padding:8px 12px;font-size:15px;min-height:44px}
+:root{--az:#2091bd;--az2:#176f92;--bg:#f3f7fa;--card:#fff;--tx:#14232c;--tx2:#52646e;--bd:#c3d3dc;--ok:#1b7a3d;--okbg:#e2f4e8;--av:#8a4b00;--avbg:#fff1dc;--hoje:#ffe9a8;--tem:#d3ecf7;--evt:#d9850b;--dg:#b3261e}
+@media(prefers-color-scheme:dark){:root{--bg:#0c151a;--card:#1f3541;--tx:#eaf2f6;--tx2:#a9bec9;--bd:#4b6b7d;--ok:#6fd496;--okbg:#1d4a31;--av:#ffc47a;--avbg:#3a2a12;--hoje:#6b5a12;--tem:#1c5f7c;--az2:#6cc3e6;--evt:#f0a43a;--dg:#ff8a80}}
+*{box-sizing:border-box}
+html,body{overflow-x:hidden}
+body{margin:0;font:18px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--tx);padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+header{background:var(--az);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:5}
+header img.lg{width:44px;height:44px;border-radius:10px}
+header h1{font-size:19px;margin:0;line-height:1.15;flex:1;min-width:0}
+header button{background:rgba(255,255,255,.22);color:#fff;border:0;border-radius:22px;min-height:44px;font-size:15px;display:flex;align-items:center;gap:8px;padding:4px 12px 4px 6px;max-width:44vw}
+header button#adm{padding:0 12px;font-size:20px}
+header #quem-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.av{width:34px;height:34px;border-radius:50%;flex:none;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:15px;overflow:hidden;background:#5b7c8c}
+.av img{width:100%;height:100%;object-fit:cover}
+.av.g{width:96px;height:96px;font-size:36px}
 nav{display:flex;gap:8px;padding:12px 14px 4px}
-nav button{flex:1;min-height:46px;border:2px solid var(--az);background:transparent;color:var(--az);border-radius:12px;font-size:17px;font-weight:600}
+nav button{flex:1;min-height:46px;border:2px solid var(--az);background:transparent;color:var(--az2);border-radius:12px;font-size:17px;font-weight:600}
 nav button.on{background:var(--az);color:#fff}
 main{padding:8px 14px;max-width:720px;margin:0 auto}
 .mes{display:flex;align-items:center;justify-content:space-between;margin:8px 0}
 .mes b{font-size:20px;text-transform:capitalize}
-.mes button{width:48px;height:48px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:22px}
-.grelha{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.mes button{width:48px;height:48px;border-radius:12px;border:2px solid var(--bd);background:var(--card);color:var(--tx);font-size:22px}
+.grelha{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
 .grelha .sem{text-align:center;font-size:13px;color:var(--tx2);font-weight:600}
-.dia{min-width:0;aspect-ratio:1/1.05;border:1px solid var(--bd);background:var(--card);border-radius:10px;font-size:16px;color:var(--tx);padding:4px 2px;display:flex;flex-direction:column;align-items:center;gap:2px}
-.dia.fora{opacity:.35}.dia.hoje{background:var(--hoje)}.dia.sel{outline:3px solid var(--az)}
+.dia{min-width:0;aspect-ratio:1/1.05;border:2px solid var(--bd);background:var(--card);border-radius:10px;font-size:17px;font-weight:600;color:var(--tx);padding:4px 2px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.dia.fora{opacity:.35}.dia.hoje{background:var(--hoje)}.dia.tem{background:var(--tem);border-color:var(--az)}.dia.sel{outline:3px solid var(--az);outline-offset:1px}
 .dia i{font-style:normal;font-size:11px;font-weight:700;background:var(--az);color:#fff;border-radius:9px;padding:0 6px;min-width:18px}
 h2{font-size:18px;margin:18px 0 8px}
 .ev{background:var(--card);border:1px solid var(--bd);border-left:6px solid var(--az);border-radius:14px;padding:12px 14px;margin:10px 0}
+.ev.evt{border-left-color:var(--evt)}
+.ev .tag{font-size:13px;font-weight:700;color:var(--az2);text-transform:uppercase;letter-spacing:.04em}
+.ev.evt .tag{color:var(--evt)}
 .ev h3{margin:0 0 2px;font-size:19px}
 .ev .q{color:var(--tx2);font-size:16px}
 .ev a{color:var(--az2);font-weight:600}
-.vao{margin:8px 0 2px;font-size:16px}
-.vao b{color:var(--ok)}
-.bt{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.l1{display:flex;gap:8px;margin-top:12px}
+.l1 .b{flex:1;padding:0 8px}
+.l2{display:flex;gap:8px;margin-top:8px}
+.l2 .b{flex:1}
 button.b{min-height:48px;padding:0 16px;border-radius:12px;border:2px solid var(--az);background:var(--card);color:var(--az2);font-size:17px;font-weight:600}
 button.b.p{background:var(--az);color:#fff}
 button.b.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
-button.b.pq{min-height:40px;font-size:15px;border-color:var(--bd);color:var(--tx2)}
+button.b.pq{min-height:42px;font-size:15px;border-color:var(--bd);color:var(--tx2)}
+button.b.dg{border-color:var(--dg);color:var(--dg)}
+button.b.dg.f{background:var(--dg);color:#fff}
 .vazio{color:var(--tx2);text-align:center;padding:24px 8px}
-#novo{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));min-height:60px;padding:0 22px;border-radius:30px;border:0;background:var(--az);color:#fff;font-size:19px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.3);z-index:6}
+#novos{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;gap:10px;z-index:6;max-width:696px;margin:0 auto}
+#novos button{flex:1;min-height:58px;border-radius:29px;border:0;color:#fff;font-size:17px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+#novo{background:var(--az)}#novoe{background:#c26f00}
 .aviso{background:var(--avbg);color:var(--av);border-radius:12px;padding:10px 12px;margin:10px 0;font-size:16px}
 #inst{position:fixed;left:10px;right:10px;bottom:calc(88px + env(safe-area-inset-bottom));background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:7;display:none;font-size:16px}
+.bt{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 dialog{border:0;border-radius:16px;padding:0;width:min(560px,94vw);max-height:92dvh;background:var(--card);color:var(--tx);overflow:hidden}
 dialog[open]{display:flex;flex-direction:column}
-dialog::backdrop{background:rgba(0,0,0,.5)}
-dialog form{display:flex;flex-direction:column;min-height:0;max-height:92dvh}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+dialog form,dialog .fm2{display:flex;flex-direction:column;min-height:0;max-height:92dvh}
 .corpo{padding:16px;overflow:auto;flex:1}
 .corpo h2{margin:0 0 8px}
 label{display:block;font-weight:600;margin:12px 0 4px;font-size:16px}
 input,textarea{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);min-height:48px}
-.op{display:flex;gap:12px;align-items:center;margin:0;padding:10px 4px;font-weight:500;font-size:18px}
+.op{display:flex;gap:12px;align-items:center;margin:0;padding:8px 4px;font-weight:500;font-size:18px}
 .op input{width:28px;min-height:28px;flex:none}
+.opm{display:flex;gap:8px;align-items:center}
+.opm .op{flex:1}
+.opm .fp{width:96px;min-height:42px;flex:none}
 .dois{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .rod{display:flex;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--bd);background:var(--card)}
 .rod button{flex:1}
-#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));background:#14232c;color:#fff;padding:10px 16px;border-radius:20px;font-size:16px;z-index:20;display:none;max-width:90vw;text-align:center}
+.pess{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--bd)}
+.pess .n{flex:1;min-width:0}
+.pess small{display:block;color:var(--tx2);font-size:14px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));background:#14232c;color:#fff;padding:10px 16px;border-radius:20px;font-size:16px;z-index:30;display:none;max-width:90vw;text-align:center}
 </style>
 </head>
 <body>
 <header>
-  <img src="icon-192.png" alt="">
-  <h1>AMR Trail Team APP<small>Provas de trail da equipa</small></h1>
-  <button id="quem" type="button"></button>
+  <img class="lg" src="icon-192.png" alt="">
+  <h1>AMR Trail Team APP</h1>
+  <button id="quem" type="button" aria-label="O meu perfil"></button>
+  <button id="adm" type="button" aria-label="Administrador">⚙️</button>
 </header>
 <nav>
   <button id="t-cal" class="on" type="button">📅 Calendário</button>
   <button id="t-lis" type="button">📋 Próximas</button>
 </nav>
 <main id="main"></main>
-<button id="novo" type="button">＋ Nova prova</button>
+<div id="novos"><button id="novo" type="button">＋ Nova prova</button><button id="novoe" type="button">＋ Novo evento</button></div>
 <div id="inst"></div>
 <div id="toast"></div>
 
+<!-- prova / evento -->
 <dialog id="dlg">
   <form method="dialog" id="frm">
     <div class="corpo">
       <h2 id="dlg-t">Nova prova</h2>
       <div id="simil"></div>
-      <label for="f-nome">Nome da prova</label>
+      <label for="f-nome" id="l-nome">Nome da prova</label>
       <input id="f-nome" required maxlength="120" autocomplete="off">
       <div class="dois">
         <div><label for="f-data">Data</label><input id="f-data" type="date" required min="2020-01-01" max="2100-12-31"></div>
-        <div><label for="f-fim">Até (se durar +1 dia)</label><input id="f-fim" type="date" min="2020-01-01" max="2100-12-31"></div>
+        <div id="g-fim"><label for="f-fim">Até (se durar +1 dia)</label><input id="f-fim" type="date" min="2020-01-01" max="2100-12-31"></div>
       </div>
-      <label for="f-hora">Hora de início da prova</label>
+      <label for="f-hora">Hora de início</label>
       <input id="f-hora" type="time">
       <label for="f-local">Local</label>
       <input id="f-local" maxlength="120" autocomplete="off">
-      <label>Provas que existem (marca as que se aplicam)</label>
-      <div id="f-mods"></div>
-      <label for="f-link">Link (site / inscrição)</label>
-      <input id="f-link" type="url" inputmode="url" placeholder="https://" maxlength="300">
-      <label for="f-notas">Notas</label>
-      <textarea id="f-notas" rows="2" maxlength="400"></textarea>
-      <label id="l-vou" style="display:flex;gap:10px;align-items:center;margin-top:16px"><input id="f-vou" type="checkbox" checked style="width:28px;min-height:28px"> Eu vou a esta prova</label>
+      <div id="g-mods"><label>Provas que existem e valor da inscrição</label><div id="f-mods"></div></div>
+      <div id="g-valor"><label for="f-valor">Valor por pessoa (€), se houver</label><input id="f-valor" inputmode="decimal" maxlength="30" placeholder="ex.: 15"></div>
+      <div id="g-link"><label for="f-link">Link (site / inscrição)</label>
+      <input id="f-link" type="url" inputmode="url" placeholder="https://" maxlength="300"></div>
+      <label for="f-notas" id="l-notas">Notas</label>
+      <textarea id="f-notas" rows="3" maxlength="500"></textarea>
+      <label id="l-vou" style="display:flex;gap:10px;align-items:center;margin-top:16px"><input id="f-vou" type="checkbox" checked style="width:28px;min-height:28px"> Eu vou</label>
       <div id="f-qualw" style="display:none"><label>A que prova vais?</label><div id="f-qual"></div></div>
     </div>
     <div class="rod">
+      <button type="button" class="b dg" id="f-del" style="display:none;flex:none">🗑 Eliminar</button>
       <button type="button" class="b" id="f-canc">Cancelar</button>
       <button type="submit" class="b p" id="f-ok">Guardar</button>
     </div>
   </form>
 </dialog>
 
+<!-- escolher prova -->
 <dialog id="dlg2">
   <form method="dialog" id="frm2">
-    <div class="corpo"><h2 id="d2-t">A que prova vais?</h2><div id="d2-op"></div></div>
+    <div class="corpo"><h2>A que prova vais?</h2><div id="d2-op"></div></div>
     <div class="rod"><button type="button" class="b" id="d2-canc">Cancelar</button><button type="submit" class="b p">Confirmar</button></div>
   </form>
+</dialog>
+
+<!-- quem vai -->
+<dialog id="dlgQ">
+  <div class="fm2">
+    <div class="corpo"><h2 id="q-t"></h2><div id="q-l"></div></div>
+    <div class="rod"><button type="button" class="b p" id="q-ok">Fechar</button></div>
+  </div>
+</dialog>
+
+<!-- pergunta genérica -->
+<dialog id="dlgP">
+  <div class="fm2">
+    <div class="corpo"><h2 id="p-t"></h2><p id="p-x" style="margin:0 0 8px"></p><input id="p-i" autocomplete="off"></div>
+    <div class="rod"><button type="button" class="b" id="p-canc">Cancelar</button><button type="button" class="b p" id="p-ok">OK</button></div>
+  </div>
+</dialog>
+
+<!-- perfil -->
+<dialog id="dlgF">
+  <div class="fm2">
+    <div class="corpo">
+      <h2>O teu perfil</h2>
+      <div style="display:flex;align-items:center;gap:14px"><span id="pf-av"></span>
+        <div style="display:flex;flex-direction:column;gap:8px"><button type="button" class="b" id="pf-foto">📷 Escolher foto</button><button type="button" class="b pq" id="pf-rem">Remover foto</button></div></div>
+      <input type="file" id="pf-file" accept="image/*" style="display:none">
+      <label for="pf-nome">O teu nome</label>
+      <input id="pf-nome" maxlength="40" autocomplete="off">
+    </div>
+    <div class="rod"><button type="button" class="b" id="pf-canc">Cancelar</button><button type="button" class="b p" id="pf-ok">Guardar</button></div>
+  </div>
+</dialog>
+
+<!-- administrador -->
+<dialog id="dlgA">
+  <div class="fm2">
+    <div class="corpo" id="a-c"></div>
+    <div class="rod"><button type="button" class="b" id="a-sai">Terminar sessão</button><button type="button" class="b p" id="a-ok">Fechar</button></div>
+  </div>
 </dialog>
 
 <script>
@@ -122,6 +185,7 @@ input,textarea{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--
 'use strict';
 var REPO='ruifojocaetano/amr-trail-team-dados';
 var DATA_URL='https://raw.githubusercontent.com/'+REPO+'/main/data.json';
+var PIN_HASH='80fca15cbc75835c7c37e7d428af040e1b252481ecd38258fb1388c8e360fdea';
 var LS=window.localStorage;
 function ld(k,d){try{var v=LS.getItem('trail_'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}}
 function sv(k,v){LS.setItem('trail_'+k,JSON.stringify(v));}
@@ -129,52 +193,123 @@ function $(id){return document.getElementById(id);}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 var MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 var DSEM=['seg','ter','qua','qui','sex','sáb','dom'];
+var MODS=['Trail Longo 31 km','Trail Curto 21 km','Mini Trail 14 km','Caminhada 14 km'];
 
-var dados=ld('dados',{eventos:[],aplicados:[]});
+var dados=ld('dados',{eventos:[],aplicados:[],perfis:{}});
 var pend=ld('pend',[]);
-var vista='cal', mes=null, diaSel=null, editId=null;
+var vista='cal', mes=null, diaSel=null, editId=null, formKind='prova', perfisAtual={};
+var admin=sessionStorage.getItem('trail_admin')==='1';
+
+// ---------- diálogos próprios (em vez de prompt/confirm, que mostram o endereço do site) ----------
+function perguntar(o){return new Promise(function(res){
+  var d=$('dlgP'),i=$('p-i'),fez=false;
+  $('p-t').textContent=o.titulo||'';$('p-x').textContent=o.texto||'';
+  i.style.display=o.input?'block':'none';i.type=o.tipo||'text';i.value=o.valor||'';i.placeholder=o.ph||'';
+  $('p-ok').textContent=o.ok||'OK';$('p-ok').className='b '+(o.perigo?'dg f':'p');
+  function fim(v){if(fez)return;fez=true;if(d.open)d.close();res(v);}
+  $('p-ok').onclick=function(){fim(o.input?(i.value.trim()||null):true);};
+  $('p-canc').onclick=function(){fim(null);};
+  i.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();$('p-ok').click();}};
+  d.onclose=function(){fim(null);};
+  d.showModal();if(o.input)i.focus();
+});}
 
 // ---------- chave e nome ----------
 (function lerChave(){
   var m=/[#&]chave=([^&]+)/.exec(location.hash);
   if(m){sv('chave',decodeURIComponent(m[1]));history.replaceState(null,'',location.pathname+location.search);}
 })();
-function pedirChave(){
-  if(ld('chave',''))return true;
-  var t=prompt('Para criar provas e marcar presença, cola aqui o link ou a chave que o administrador te enviou:');
-  if(!t)return false;
-  var m=/chave=([^&\s]+)/.exec(t);
-  t=(m?decodeURIComponent(m[1]):t).trim();
-  if(!t)return false;
-  sv('chave',t);return true;
+function garantirChave(){
+  if(ld('chave',''))return Promise.resolve(true);
+  return perguntar({titulo:'Chave de acesso',texto:'Para criar ou marcar presença, cola aqui o link ou a chave que o administrador te enviou.',input:true,ph:'Cola aqui',ok:'Guardar'}).then(function(t){
+    if(!t)return false;
+    var m=/chave=([^&\s]+)/.exec(t);t=(m?decodeURIComponent(m[1]):t).trim();
+    if(!t)return false;sv('chave',t);render();return true;
+  });
 }
-function pedirNome(){
+function garantirNome(){
+  if(ld('nome',''))return Promise.resolve(ld('nome',''));
+  return abrirPerfil().then(function(ok){return ok?ld('nome',''):'';});
+}
+function cor(n){var h=0;for(var i=0;i<n.length;i++)h=(h*31+n.charCodeAt(i))%360;return 'hsl('+h+',45%,38%)';}
+function foto(n){
+  if(n===ld('nome','')&&ld('foto',''))return ld('foto','');
+  var p=perfisAtual[n];return p?'https://raw.githubusercontent.com/'+REPO+'/main/'+p:'';
+}
+function avatar(n,g){
+  var f=foto(n);
+  return '<span class="av'+(g?' g':'')+'" style="background:'+cor(n||'?')+'">'+(f?'<img src="'+esc(f)+'" alt="" onerror="this.remove()">':'')+(f?'':esc((n||'?').trim().charAt(0).toUpperCase()))+'</span>';
+}
+function cabecalho(){
   var n=ld('nome','');
-  if(n)return n;
-  n=(prompt('Como te chamas? (nome que os colegas vão ver)')||'').trim().slice(0,40);
-  if(n){sv('nome',n);$('quem').textContent='👤 '+n;}
-  return n;
+  $('quem').innerHTML=avatar(n||'?')+'<span id="quem-n">'+esc(n||'Quem és?')+'</span>';
 }
-$('quem').onclick=function(){
-  var n=(prompt('O teu nome:',ld('nome',''))||'').trim().slice(0,40);
-  if(n){sv('nome',n);$('quem').textContent='👤 '+n;render();}
-};
-$('quem').textContent=ld('nome','')?'👤 '+ld('nome',''):'👤 Quem és?';
+
+// ---------- perfil ----------
+var pfFoto=null; // null = sem alteração; '' = remover; dataURL = nova
+function pfDesenhar(){
+  var n=$('pf-nome').value.trim()||'?';
+  var f=pfFoto===null?foto(ld('nome','')):pfFoto;
+  $('pf-av').innerHTML='<span class="av g" style="background:'+cor(n)+'">'+(f?'<img src="'+esc(f)+'" alt="">':esc(n.charAt(0).toUpperCase()))+'</span>';
+}
+function abrirPerfil(){return new Promise(function(res){
+  pfFoto=null;$('pf-nome').value=ld('nome','');pfDesenhar();
+  var d=$('dlgF'),fez=false;
+  function fim(v){if(fez)return;fez=true;if(d.open)d.close();res(v);}
+  $('pf-nome').oninput=pfDesenhar;
+  $('pf-foto').onclick=function(){$('pf-file').click();};
+  $('pf-rem').onclick=function(){pfFoto='';pfDesenhar();};
+  $('pf-file').onchange=function(){var f=this.files[0];this.value='';if(f)lerFoto(f,function(u){pfFoto=u;pfDesenhar();});};
+  $('pf-canc').onclick=function(){fim(false);};
+  $('pf-ok').onclick=function(){
+    var n=$('pf-nome').value.trim().slice(0,40);
+    if(!n){toast('Escreve o teu nome.');return;}
+    sv('nome',n);
+    if(pfFoto!==null){
+      sv('foto',pfFoto);
+      if(ld('chave','')){
+        if(pfFoto)enviarFoto(pfFoto,n);else agir({tipo:'perfil',nome:n,foto:''});
+      }else if(pfFoto)toast('A foto só fica visível para os outros depois de teres a chave.');
+    }
+    cabecalho();render();fim(true);
+  };
+  d.onclose=function(){fim(false);};
+  d.showModal();
+});}
+function lerFoto(file,cb){
+  var r=new FileReader();
+  r.onload=function(){var im=new Image();im.onload=function(){
+    var s=Math.min(im.width,im.height),c=document.createElement('canvas');c.width=c.height=160;
+    c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,160,160);cb(c.toDataURL('image/jpeg',.82));};
+    im.onerror=function(){toast('Não consegui ler essa imagem.');};im.src=r.result;};
+  r.readAsDataURL(file);
+}
+function slug(s){return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'x';}
+function enviarFoto(url,nome){
+  var path='fotos/'+slug(nome)+'_'+Date.now().toString(36)+'.jpg';
+  fetch('https://api.github.com/repos/'+REPO+'/contents/'+path,{method:'PUT',
+    headers:{'Authorization':'Bearer '+ld('chave',''),'Accept':'application/vnd.github+json','Content-Type':'application/json'},
+    body:JSON.stringify({message:'foto de perfil',content:url.split(',')[1]})})
+  .then(function(r){if(r.ok||r.status===422)agir({tipo:'perfil',nome:nome,foto:path});else toast('Não consegui enviar a foto (erro '+r.status+').');})
+  .catch(function(){toast('Sem ligação: a foto não foi enviada.');});
+}
+$('quem').onclick=function(){abrirPerfil();};
 
 // ---------- datas ----------
 function pad(n){return n<10?'0'+n:''+n;}
 function iso(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
 function pd(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2]);}
 function fmt(s){var d=pd(s);return DSEM[(d.getDay()+6)%7]+', '+d.getDate()+' '+MESES[d.getMonth()].slice(0,3)+(d.getFullYear()!==new Date().getFullYear()?' '+d.getFullYear():'');}
-var MODS=['Trail Longo 31 km','Trail Curto 21 km','Mini Trail 14 km','Caminhada 14 km'];
-function vaiEu(e){var n=ld('nome','');return e.vao.filter(function(v){return v.n===n;})[0];}
 function fmtEv(e){return e.fim&&e.fim>e.data?fmt(e.data)+' → '+fmt(e.fim):fmt(e.data);}
+function eur(v){v=String(v||'').trim();return /^[\d.,]+$/.test(v)?v+' €':v;}
 var HOJE=iso(new Date());
 mes=HOJE.slice(0,7);
+function vaiEu(e){var n=ld('nome','');return e.vao.filter(function(v){return v.n===n;})[0];}
+function fimDe(e){return e.fim&&e.fim>e.data?e.fim:e.data;}
 
 // ---------- estado (publicado + pedidos pendentes) ----------
 function estado(){
-  var ev={},vao={};
+  var ev={},vao={},perf=Object.assign({},dados.perfis||{});
   dados.eventos.forEach(function(e){ev[e.id]=Object.assign({},e);vao[e.id]={};(e.vao||[]).forEach(function(v){if(typeof v==='string')vao[e.id][v]='';else vao[e.id][v.n]=v.d||'';});});
   var ap={};(dados.aplicados||[]).forEach(function(i){ap[i]=1;});
   pend.filter(function(a){return !ap[a.id];}).sort(function(a,b){return a.ts<b.ts?-1:a.ts>b.ts?1:a.id<b.id?-1:1;}).forEach(function(a){
@@ -183,11 +318,13 @@ function estado(){
     else if(a.tipo==='apagar'){delete ev[a.evento];}
     else if(a.tipo==='vou'&&ev[a.evento]){vao[a.evento][a.nome]=a.dist||'';}
     else if(a.tipo==='naovou'&&ev[a.evento]){delete vao[a.evento][a.nome];}
+    else if(a.tipo==='perfil'){if(a.foto)perf[a.nome]=a.foto;else delete perf[a.nome];}
+    else if(a.tipo==='removerNome'){delete perf[a.nome];Object.keys(vao).forEach(function(i){delete vao[i][a.nome];});}
   });
+  perfisAtual=perf;
   return Object.keys(ev).map(function(id){var e=ev[id];e.vao=Object.keys(vao[id]||{}).sort().map(function(n){return{n:n,d:vao[id][n]};});return e;})
     .sort(function(a,b){return a.data<b.data?-1:a.data>b.data?1:a.nome<b.nome?-1:1;});
 }
-function fimDe(e){return e.fim&&e.fim>e.data?e.fim:e.data;}
 
 // ---------- GitHub ----------
 function b64(s){return btoa(unescape(encodeURIComponent(s)));}
@@ -202,7 +339,7 @@ function enviar(){
   var lista=pend.filter(function(a){return !a.enviado;});
   if(!lista.length)return;
   var chave=ld('chave','');
-  if(!chave){return;}
+  if(!chave)return;
   aEnviar=true;
   (function prox(i){
     if(i>=lista.length){aEnviar=false;sv('pend',pend);setTimeout(carregar,20000);return;}
@@ -230,19 +367,22 @@ function carregar(){
 }
 function toast(t){var e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(function(){e.style.display='none';},5000);}
 
-// ---------- ações ----------
-function vou(id,sim){
-  if(!pedirChave())return;
-  var n=pedirNome();if(!n)return;
-  if(!sim){agir({tipo:'naovou',evento:id,nome:n});toast('Ok, retirei a tua presença.');return;}
+// ---------- presença ----------
+function radios(ms,nome,sel,precos){return ms.map(function(m){var p=precos&&precos[m];return '<label class="op"><input type="radio" name="'+nome+'" value="'+esc(m)+'"'+(m===sel?' checked':'')+'> '+esc(m)+(p?' <span style="color:var(--tx2)">('+esc(eur(p))+')</span>':'')+'</label>';}).join('');}
+async function vou(id,sim){
+  if(!(await garantirChave()))return;
+  var n=await garantirNome();if(!n)return;
   var e=estado().filter(function(x){return x.id===id;})[0];
+  if(!sim){
+    if(!(await perguntar({titulo:'Retirar presença',texto:'Já não vais a "'+(e?e.nome:'')+'"?',ok:'Retirar',perigo:true})))return;
+    agir({tipo:'naovou',evento:id,nome:n});toast('Ok, retirei a tua presença.');return;
+  }
   var ms=(e&&e.modalidades)||[];
-  if(!ms.length){agir({tipo:'vou',evento:id,nome:n,dist:''});toast('Boa! Marcaste que também vais. 🏃');return;}
-  var atual=e&&vaiEu(e);
-  $('d2-op').innerHTML=radios(ms,'m2',atual?atual.d:(ms.length===1?ms[0]:''));
+  if(!ms.length){agir({tipo:'vou',evento:id,nome:n,dist:''});toast('Boa! Marcaste que vais. 🏃');return;}
+  var atual=vaiEu(e);
+  $('d2-op').innerHTML=radios(ms,'m2',atual?atual.d:(ms.length===1?ms[0]:''),e.precos);
   $('dlg2').dataset.id=id;$('dlg2').showModal();
 }
-function radios(ms,nome,sel){return ms.map(function(m){return '<label class="op"><input type="radio" name="'+nome+'" value="'+esc(m)+'"'+(m===sel?' checked':'')+'> '+esc(m)+'</label>';}).join('');}
 $('d2-canc').onclick=function(){$('dlg2').close();};
 $('frm2').onsubmit=function(ev){
   ev.preventDefault();
@@ -250,46 +390,47 @@ $('frm2').onsubmit=function(ev){
   if(!r){toast('Escolhe a prova a que vais.');return;}
   $('dlg2').close();
   agir({tipo:'vou',evento:$('dlg2').dataset.id,nome:ld('nome',''),dist:r.value});
-  toast('Boa! Marcaste que também vais. 🏃');
+  toast('Boa! Marcaste que vais. 🏃');
 };
-function ics(e){
-  var f=function(s){return s.replace(/-/g,'');};
-  var fim=pd(fimDe(e));fim.setDate(fim.getDate()+1);
-  var t=function(s){return String(s||'').replace(/[\\;,]/g,function(c){return '\\'+c;}).replace(/\n/g,'\\n');};
-  var hh=e.hora?e.hora.replace(':','')+'00':'';
-  var ini=hh?'DTSTART:'+f(e.data)+'T'+hh:'DTSTART;VALUE=DATE:'+f(e.data);
-  var fm=hh?'DTEND:'+f(fimDe(e))+'T235900':'DTEND;VALUE=DATE:'+f(iso(fim));
-  var txt=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//AMR Trail Team//PT','BEGIN:VEVENT','UID:'+e.id+'@amr-trail-team','DTSTAMP:'+f(HOJE)+'T000000Z',
-    ini,fm,'SUMMARY:'+t(e.nome),'LOCATION:'+t(e.local),
-    'DESCRIPTION:'+t([(e.modalidades||[]).join(', ')||e.dist,e.link,e.notas].filter(Boolean).join(' | ')),'END:VEVENT','END:VCALENDAR'].join('\r\n');
-  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/calendar'}));a.download=e.nome.replace(/[^\w]+/g,'_')+'.ics';
-  document.body.appendChild(a);a.click();a.remove();
+function mostrarQuem(e){
+  $('q-t').textContent='Quem vai: '+e.nome;
+  var h='';
+  if(!e.vao.length)h='<div class="vazio">Ainda ninguém marcou presença.</div>';
+  else{
+    var cont={};e.vao.forEach(function(v){if(v.d)cont[v.d]=(cont[v.d]||0)+1;});
+    var ks=Object.keys(cont);
+    h='<p style="margin:0 0 6px"><b>'+e.vao.length+(e.vao.length===1?' pessoa':' pessoas')+'</b>'+(ks.length?' · '+ks.map(function(k){return esc(k)+': '+cont[k];}).join(' · '):'')+'</p>'
+     +e.vao.map(function(v){return '<div class="pess">'+avatar(v.n)+'<div class="n">'+esc(v.n)+(v.d?'<small>'+esc(v.d)+'</small>':'')+'</div></div>';}).join('');
+  }
+  $('q-l').innerHTML=h;$('dlgQ').showModal();
 }
+$('q-ok').onclick=function(){$('dlgQ').close();};
 
 // ---------- vista ----------
 function cartao(e){
-  var meu=vaiEu(e);var vai=!!meu;
-  var pass=fimDe(e)<HOJE;
-  var ms=(e.modalidades&&e.modalidades.length)?e.modalidades.join(' · '):e.dist;
-  return '<div class="ev" data-id="'+esc(e.id)+'"><h3>'+esc(e.nome)+'</h3>'
+  var vai=!!vaiEu(e),pass=fimDe(e)<HOJE,evt=e.kind==='evento';
+  var ms=(e.modalidades&&e.modalidades.length)?e.modalidades.map(function(m){var p=e.precos&&e.precos[m];return esc(m)+(p?' ('+esc(eur(p))+')':'');}).join(' · '):esc(e.dist||'');
+  return '<div class="ev'+(evt?' evt':'')+'" data-id="'+esc(e.id)+'"><div class="tag">'+(evt?'🎉 Evento':'🏃 Prova')+'</div><h3>'+esc(e.nome)+'</h3>'
     +'<div class="q">📅 '+esc(fmtEv(e))+(e.hora?' às '+esc(e.hora):'')+(e.local?' · 📍 '+esc(e.local):'')+'</div>'
-    +(ms?'<div class="q">🏔️ '+esc(ms)+'</div>':'')
+    +(ms&&!evt?'<div class="q">🏔️ '+ms+'</div>':'')
+    +(evt&&e.valor?'<div class="q">💶 '+esc(eur(e.valor))+' por pessoa</div>':'')
     +(e.notas?'<div class="q">'+esc(e.notas)+'</div>':'')
     +(/^https?:\/\//i.test(e.link||'')?'<div><a href="'+esc(e.link)+'" target="_blank" rel="noopener">🔗 Site / inscrição</a></div>':'')
-    +'<div class="vao">'+(e.vao.length?'<b>'+e.vao.length+(e.vao.length===1?' vai':' vão')+':</b> '+e.vao.map(function(v){return esc(v.n)+(v.d?' <span style="color:var(--tx2)">('+esc(v.d)+')</span>':'');}).join(', '):'Ainda ninguém marcou presença.')+'</div>'
-    +'<div class="bt">'
-    +(pass?'':(vai?'<button class="b ok" data-a="nao">✓ Eu vou (retirar)</button>'+((e.modalidades&&e.modalidades.length>1)?'<button class="b pq" data-a="sim">Mudar de prova</button>':''):'<button class="b p" data-a="sim">🙋 Eu também vou!</button>'))
-    +'<button class="b pq" data-a="ics">📆 Telemóvel</button>'
-    +'<button class="b pq" data-a="edit">✏️ Editar</button>'
-    +'</div></div>';
+    +'<div class="l1">'
+    +(pass?'':(vai?'<button class="b ok" data-a="nao">✓ Eu vou</button>':'<button class="b p" data-a="sim">🙋 Eu vou</button>'))
+    +'<button class="b" data-a="quem">👥 Quem vai ('+e.vao.length+')</button></div>'
+    +'<div class="l2">'
+    +((!pass&&vai&&e.modalidades&&e.modalidades.length>1)?'<button class="b pq" data-a="sim">🔁 Mudar de prova</button>':'')
+    +'<button class="b pq" data-a="edit">✏️ Editar</button></div></div>';
 }
 function render(){
   $('t-cal').className=vista==='cal'?'on':'';$('t-lis').className=vista==='lis'?'on':'';
   var evs=estado(),h='';
+  cabecalho();
   var porEnviar=pend.filter(function(a){return !a.enviado;}).length;
   if(porEnviar)h+='<div class="aviso">⏳ '+porEnviar+' alteração(ões) por enviar.</div>';
   else if(pend.length)h+='<div class="aviso">✔ Enviado. Aparece para os outros dentro de 1 minuto.</div>';
-  if(!ld('chave',''))h+='<div class="aviso">Estás só a consultar. Para criar provas ou marcar presença, abre o link com a chave que o administrador enviou (ou toca em «Eu vou»/«Nova prova» e cola-o).</div>';
+  if(!ld('chave',''))h+='<div class="aviso">Estás só a consultar. Para criar provas ou marcar presença, abre o link com a chave que o administrador enviou (ou toca em «Eu vou» e cola-o).</div>';
   if(vista==='cal'){
     var p=mes.split('-'),y=+p[0],m=+p[1]-1,d1=new Date(y,m,1),off=(d1.getDay()+6)%7,n=new Date(y,m+1,0).getDate();
     h+='<div class="mes"><button data-m="-1" aria-label="Mês anterior">‹</button><b>'+MESES[m]+' '+y+'</b><button data-m="1" aria-label="Mês seguinte">›</button></div><div class="grelha">';
@@ -298,19 +439,19 @@ function render(){
     for(var dd=1;dd<=n;dd++){
       var s=y+'-'+pad(m+1)+'-'+pad(dd);
       var c=evs.filter(function(e){return e.data<=s&&fimDe(e)>=s;}).length;
-      h+='<button class="dia'+(s===HOJE?' hoje':'')+(s===diaSel?' sel':'')+'" data-d="'+s+'" aria-label="'+dd+' '+MESES[m]+(c?', '+c+' prova(s)':'')+'"><span>'+dd+'</span>'+(c?'<i>'+c+'</i>':'')+'</button>';
+      h+='<button class="dia'+(s===HOJE?' hoje':'')+(c?' tem':'')+(s===diaSel?' sel':'')+'" data-d="'+s+'" aria-label="'+dd+' '+MESES[m]+(c?', '+c+' na agenda':'')+'"><span>'+dd+'</span>'+(c?'<i>'+c+'</i>':'')+'</button>';
     }
     h+='</div>';
     if(diaSel){
       var ed=evs.filter(function(e){return e.data<=diaSel&&fimDe(e)>=diaSel;});
-      h+='<h2>'+esc(fmt(diaSel))+'</h2>'+(ed.length?ed.map(cartao).join(''):'<div class="vazio">Sem provas neste dia.<br><button class="b p" data-a="novodia" style="margin-top:10px">＋ Adicionar prova neste dia</button></div>');
+      h+='<h2>'+esc(fmt(diaSel))+'</h2>'+(ed.length?ed.map(cartao).join(''):'<div class="vazio">Nada neste dia.</div>');
     }else{
       var mp=evs.filter(function(e){return e.data.slice(0,7)<=mes&&fimDe(e).slice(0,7)>=mes;});
-      h+='<h2>Provas em '+MESES[m]+'</h2>'+(mp.length?mp.map(cartao).join(''):'<div class="vazio">Nenhuma prova neste mês.</div>');
+      h+='<h2>Em '+MESES[m]+'</h2>'+(mp.length?mp.map(cartao).join(''):'<div class="vazio">Nada neste mês.</div>');
     }
   }else{
     var prox=evs.filter(function(e){return fimDe(e)>=HOJE;});
-    h+='<h2>Próximas provas</h2>'+(prox.length?prox.map(cartao).join(''):'<div class="vazio">Ainda não há provas. Toca em «Nova prova» para adicionar a primeira!</div>');
+    h+='<h2>Próximas provas e eventos</h2>'+(prox.length?prox.map(cartao).join(''):'<div class="vazio">Ainda não há nada marcado. Toca em «Nova prova» ou «Novo evento».</div>');
   }
   $('main').innerHTML=h;
 }
@@ -321,10 +462,10 @@ $('main').onclick=function(ev){
   if(b.dataset.m){var p=mes.split('-'),d=new Date(+p[0],+p[1]-1+ +b.dataset.m,1);mes=iso(d).slice(0,7);diaSel=null;render();return;}
   if(b.dataset.d){diaSel=diaSel===b.dataset.d?null:b.dataset.d;render();return;}
   var a=b.dataset.a;if(!a)return;
-  if(a==='novodia'){abrir(null,diaSel);return;}
   var card=b.closest('.ev'),id=card&&card.dataset.id;
   var e=estado().filter(function(x){return x.id===id;})[0];
-  if(a==='sim')vou(id,true);else if(a==='nao')vou(id,false);else if(a==='ics'&&e)ics(e);else if(a==='edit'&&e)abrir(e);
+  if(!e)return;
+  if(a==='sim')vou(id,true);else if(a==='nao')vou(id,false);else if(a==='quem')mostrarQuem(e);else if(a==='edit')abrir(e);
 };
 
 // ---------- formulário ----------
@@ -344,58 +485,129 @@ function similares(){
 }
 function mostrarSimil(){
   var s=similares(),h='';
-  if(s.length)h='<div class="aviso"><b>Já existe uma prova parecida nesta data:</b>'+s.map(function(e){
+  if(s.length)h='<div class="aviso"><b>Já existe algo parecido nesta data:</b>'+s.map(function(e){
     var vai=!!vaiEu(e);
     return '<div style="margin-top:8px">'+esc(e.nome)+' ('+esc(fmtEv(e))+'; '+e.vao.length+' a ir)<br>'
-      +(vai?'<i>Já marcaste que vais.</i>':'<button type="button" class="b p" data-j="'+esc(e.id)+'" style="margin-top:6px">🙋 Só quero marcar que também vou</button>')+'</div>';}).join('')
-    +'<div style="margin-top:8px;font-size:14px">Se for outra prova diferente, continua a preencher.</div></div>';
+      +(vai?'<i>Já marcaste que vais.</i>':'<button type="button" class="b p" data-j="'+esc(e.id)+'" style="margin-top:6px">🙋 Só quero marcar que vou</button>')+'</div>';}).join('')
+    +'<div style="margin-top:8px;font-size:14px">Se for outra coisa diferente, continua a preencher.</div></div>';
   $('simil').innerHTML=h;
 }
 $('simil').onclick=function(ev){var b=ev.target.closest('button[data-j]');if(b){$('dlg').close();vou(b.dataset.j,true);}};
 ['f-nome','f-data','f-fim'].forEach(function(i){$(i).addEventListener('input',mostrarSimil);});
 function mods(){return Array.prototype.map.call(document.querySelectorAll('.fm:checked'),function(i){return i.value;});}
+function precosForm(){var p={};document.querySelectorAll('.fp').forEach(function(i){var v=i.value.trim();if(v&&i.closest('.opm').querySelector('.fm').checked)p[i.dataset.m]=v;});return p;}
 function atualizaQual(){
   var ms=mods(),ant=document.querySelector('input[name=fq]:checked');
-  var w=$('f-qualw');w.style.display=(!editId&&$('f-vou').checked&&ms.length)?'block':'none';
-  $('f-qual').innerHTML=radios(ms,'fq',ant&&ms.indexOf(ant.value)>=0?ant.value:(ms.length===1?ms[0]:''));
+  $('f-qualw').style.display=(!editId&&formKind==='prova'&&$('f-vou').checked&&ms.length)?'block':'none';
+  $('f-qual').innerHTML=radios(ms,'fq',ant&&ms.indexOf(ant.value)>=0?ant.value:(ms.length===1?ms[0]:''),precosForm());
 }
 $('f-mods').onchange=atualizaQual;$('f-vou').onchange=atualizaQual;
-function abrir(e,dia){
-  if(!pedirChave())return;
-  if(!pedirNome())return;
+$('f-mods').oninput=function(ev){if(ev.target.classList.contains('fp'))atualizaQual();};
+async function abrir(e,dia,kind){
+  if(!(await garantirChave()))return;
+  if(!(await garantirNome()))return;
   editId=e?e.id:null;
-  $('dlg-t').textContent=e?'Editar prova':'Nova prova';
+  formKind=e?(e.kind||'prova'):(kind||'prova');
+  var evt=formKind==='evento';
+  $('dlg-t').textContent=e?(evt?'Editar evento':'Editar prova'):(evt?'Novo evento':'Nova prova');
+  $('l-nome').textContent=evt?'Nome do evento (ex.: Jantar de Natal)':'Nome da prova';
+  $('l-notas').textContent=evt?'Descrição':'Notas';
+  $('g-fim').style.display=$('g-mods').style.display=$('g-link').style.display=evt?'none':'block';
+  $('g-valor').style.display=evt?'block':'none';
   $('f-nome').value=e?e.nome:'';$('f-data').value=e?e.data:(dia||'');$('f-fim').value=e&&e.fim?e.fim:'';
   $('f-hora').value=e?e.hora||'':'';
-  var sel=e?(e.modalidades||[]):[];
-  $('f-mods').innerHTML=MODS.map(function(m){return '<label class="op"><input type="checkbox" class="fm" value="'+esc(m)+'"'+(sel.indexOf(m)>=0?' checked':'')+'> '+esc(m)+'</label>';}).join('');
+  var sel=e?(e.modalidades||[]):[],pr=e?(e.precos||{}):{};
+  $('f-mods').innerHTML=MODS.map(function(m){return '<div class="opm"><label class="op"><input type="checkbox" class="fm" value="'+esc(m)+'"'+(sel.indexOf(m)>=0?' checked':'')+'> '+esc(m)+'</label><input class="fp" data-m="'+esc(m)+'" inputmode="decimal" placeholder="€" value="'+esc(pr[m]||'')+'" aria-label="Valor da inscrição, '+esc(m)+'"></div>';}).join('');
+  $('f-valor').value=e?e.valor||'':'';
   $('f-local').value=e?e.local||'':'';$('f-link').value=e?e.link||'':'';$('f-notas').value=e?e.notas||'':'';
   $('f-vou').checked=true;$('l-vou').style.display=e?'none':'flex';
+  $('f-del').style.display=e?'block':'none';
   $('simil').innerHTML='';mostrarSimil();atualizaQual();
   $('dlg').showModal();
 }
-$('novo').onclick=function(){abrir(null,diaSel);};
+$('novo').onclick=function(){abrir(null,diaSel,'prova');};
+$('novoe').onclick=function(){abrir(null,diaSel,'evento');};
 $('f-canc').onclick=function(){$('dlg').close();};
+$('f-del').onclick=async function(){
+  var e=estado().filter(function(x){return x.id===editId;})[0];if(!e)return;
+  if(!admin&&e.autor!==ld('nome','')){toast('Só quem criou ou o administrador pode eliminar.');return;}
+  if(!(await perguntar({titulo:'Eliminar',texto:'Eliminar "'+e.nome+'" para toda a equipa? Não se pode desfazer.',ok:'Eliminar',perigo:true})))return;
+  $('dlg').close();agir({tipo:'apagar',evento:e.id});toast('Eliminado.');
+};
 $('frm').onsubmit=function(ev){
   ev.preventDefault();
-  var nome=$('f-nome').value.trim(),data=$('f-data').value,fim=$('f-fim').value;
+  var evt=formKind==='evento';
+  var nome=$('f-nome').value.trim(),data=$('f-data').value,fim=evt?'':$('f-fim').value;
   if(!nome||!data)return;
-  if(data<'2020-01-01'||data>'2100-12-31'||(fim&&(fim<'2020-01-01'||fim>'2100-12-31'))){toast('Confirma o ano da data (tem de ter 4 algarismos, ex.: 2027).');return;}
+  if(data<'2020-01-01'||data>'2100-12-31'||(fim&&(fim<'2020-01-01'||fim>'2100-12-31'))){toast('Confirma o ano da data (4 algarismos, ex.: 2027).');return;}
   if(fim&&fim<data){toast('A data final é antes da inicial.');return;}
-  var ms=mods(),qual=document.querySelector('input[name=fq]:checked');
-  if(!editId&&$('f-vou').checked&&ms.length&&!qual){toast('Escolhe a que prova vais.');return;}
-  var link=$('f-link').value.trim();
+  var ms=evt?[]:mods(),qual=document.querySelector('input[name=fq]:checked');
+  if(!editId&&!evt&&$('f-vou').checked&&ms.length&&!qual){toast('Escolhe a que prova vais.');return;}
+  var link=evt?'':$('f-link').value.trim();
   if(link&&!/^https?:\/\//i.test(link))link='https://'+link;
-  var evento={id:editId||'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),nome:nome,data:data,fim:fim&&fim!==data?fim:'',
-    hora:$('f-hora').value,modalidades:ms,
+  var evento={id:editId||'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),kind:formKind,nome:nome,data:data,fim:fim&&fim!==data?fim:'',
+    hora:$('f-hora').value,modalidades:ms,precos:evt?{}:precosForm(),valor:evt?$('f-valor').value.trim():'',
     local:$('f-local').value.trim(),link:link,notas:$('f-notas').value.trim()};
   var n=ld('nome','');
   if(editId)agir({tipo:'editar',evento:evento,autor:n});
   else{agir({tipo:'evento',evento:evento,autor:n});if($('f-vou').checked)agir({tipo:'vou',evento:evento.id,nome:n,dist:qual?qual.value:''});}
   $('dlg').close();
   mes=data.slice(0,7);diaSel=data;vista='cal';render();
-  toast(editId?'Prova atualizada.':'Prova adicionada! 🎉');
+  toast(editId?'Guardado.':(evt?'Evento adicionado! 🎉':'Prova adicionada! 🎉'));
 };
+
+// ---------- administrador ----------
+function sha(s){
+  if(!(window.crypto&&crypto.subtle))return Promise.resolve('');
+  return crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2);}).join('');});
+}
+$('adm').onclick=async function(){
+  if(!admin){
+    var p=await perguntar({titulo:'Administrador',texto:'Escreve o código de administrador.',input:true,tipo:'password',ph:'Código',ok:'Entrar'});
+    if(!p)return;
+    if((await sha('amr|'+p))!==PIN_HASH){toast('Código errado.');return;}
+    admin=true;sessionStorage.setItem('trail_admin','1');
+  }
+  painelAdmin();
+};
+function pessoas(){
+  var evs=estado(),s={};
+  evs.forEach(function(e){e.vao.forEach(function(v){s[v.n]=(s[v.n]||0)+1;});});
+  Object.keys(perfisAtual).forEach(function(n){s[n]=s[n]||0;});
+  return Object.keys(s).sort().map(function(n){return{n:n,c:s[n]};});
+}
+function painelAdmin(){
+  var h='<h2>Administrador</h2><h3 style="margin:14px 0 4px;font-size:17px">Pessoas</h3>';
+  var ps=pessoas();
+  h+=ps.length?ps.map(function(p,i){return '<div class="pess">'+avatar(p.n)+'<div class="n">'+esc(p.n)+'<small>'+p.c+' presença(s)</small></div><button class="b dg pq" data-rm="'+i+'">Eliminar</button></div>';}).join(''):'<div class="vazio">Ainda não há pessoas registadas.</div>';
+  h+='<p style="color:var(--tx2);font-size:14px;margin:6px 0 0">Eliminar tira a pessoa de todas as listas e apaga a foto. Se ela voltar a usar a app com o mesmo nome, aparece de novo.</p>';
+  h+='<h3 style="margin:18px 0 4px;font-size:17px">Chave de acesso</h3>'
+    +'<p style="margin:0 0 6px;font-size:15px;color:var(--tx2)">A chave é o que permite aos membros escrever. Para trocar: cria uma chave nova no GitHub (Settings › Developer settings › Fine-grained tokens), só para o repositório de dados da app, com permissão Contents: Read and write. Cola-a aqui, guarda e envia o novo link aos membros. Depois apaga a chave antiga no GitHub para deixar de funcionar.</p>'
+    +'<label for="a-k">Chave nova</label><input id="a-k" placeholder="Cola aqui a chave" autocomplete="off">'
+    +'<div class="bt"><button class="b p" id="a-gk">Guardar chave</button><button class="b" id="a-cl">📋 Copiar link para os membros</button></div>'
+    +'<div style="margin-top:10px;font-size:15px;color:var(--tx2)">'+(ld('chave','')?'Este telemóvel tem uma chave guardada.':'Este telemóvel não tem chave.')+'</div>';
+  $('a-c').innerHTML=h;
+  $('a-c').onclick=async function(ev){
+    var b=ev.target.closest('button');if(!b)return;
+    if(b.dataset.rm!==undefined){
+      var p=ps[+b.dataset.rm];
+      if(!(await perguntar({titulo:'Eliminar pessoa',texto:'Eliminar "'+p.n+'" de todas as listas?',ok:'Eliminar',perigo:true})))return;
+      if(!(await garantirChave()))return;
+      agir({tipo:'removerNome',nome:p.n});toast('Pessoa eliminada.');painelAdmin();
+    }else if(b.id==='a-gk'){
+      var k=$('a-k').value.trim();var m=/chave=([^&\s]+)/.exec(k);if(m)k=decodeURIComponent(m[1]);
+      if(!k){toast('Cola primeiro a chave nova.');return;}
+      sv('chave',k);$('a-k').value='';toast('Chave guardada neste telemóvel.');painelAdmin();
+    }else if(b.id==='a-cl'){
+      var c=ld('chave','');if(!c){toast('Não há chave guardada.');return;}
+      var link=location.origin+location.pathname+'#chave='+c;
+      (navigator.clipboard?navigator.clipboard.writeText(link):Promise.reject()).then(function(){toast('Link copiado. Envia-o aos membros.');},function(){perguntar({titulo:'Link para os membros',texto:'Copia este link:',input:true,valor:link,ok:'Fechar'});});
+    }
+  };
+  if(!$('dlgA').open)$('dlgA').showModal();
+}
+$('a-ok').onclick=function(){$('dlgA').close();};
+$('a-sai').onclick=function(){admin=false;sessionStorage.removeItem('trail_admin');$('dlgA').close();toast('Sessão de administrador terminada.');};
 
 // ---------- instalar ----------
 var dp=null;
